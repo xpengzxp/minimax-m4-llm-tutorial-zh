@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M4 互动入门课</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a patient magazine explainer for a complete newcomer
+   IDEA a weekly-magazine science supplement: red tab, ruled panels, worked figures you can poke
+   PICTURE a 384-cell expert board that lights 4 experts per character as text flows through
+   COLOUR white, ink #121212, red #e3120b, slate #2e6f8e, pale panels #e3ecf0; night #10191e
+   TYPE Noto Serif SC 700 display + Inter / Noto Sans SC text
+   LAYOUT title across the top, board wide beneath with a figures column; each lesson = text beside its experiment; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e8edf0);--mute:light-dark(#545c63,#9db0bb);--red:light-dark(#e3120b,#ff5a4f);--slate:light-dark(#2e6f8e,#7cc0e0);--pale:light-dark(#e3ecf0,#182730);--rule:light-dark(#cdd7dc,#2b3d47);--card:light-dark(#fff,#10191e);--board:light-dark(#141a1e,#0a1115);--serif:"Noto Serif SC","Songti SC",serif;--sans:"Inter","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.15;letter-spacing:-.01em;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,36px);margin:0}h3{font-size:19px}
+p{margin:0 0 1em;max-width:42em}ul{margin:0 0 1em;padding-left:1.2em}li{margin:.25em 0}
+a{color:var(--slate)}.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(32px,4.5vw,68px) max(5vw,16px)}.band.alt{background:var(--pale)}.band.alt .panel{background:var(--card)}
+.tab{display:inline-block;background:var(--red);color:#fff;font-size:13.5px;font-weight:600;padding:3px 10px;border-radius:2px;white-space:nowrap}
+.panel{background:var(--pale);border-radius:6px;padding:clamp(16px,2.4vw,28px)}
+.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer}.btn:hover{border-color:var(--ink)}.btn.pri{background:var(--red);border-color:var(--red);color:#fff}.btn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+input[type=range]{accent-color:var(--red);width:100%;height:36px;margin:0}input[type=text],input[type=number],select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:4px;background:var(--card);color:var(--ink)}
+.t{font:inherit;color:inherit;background:none;border:0;border-bottom:1.5px dotted var(--slate);padding:0;cursor:help}.t:hover{color:var(--slate)}
+.note{font-size:13.5px;color:var(--mute);margin:.6em 0 0}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="prog" style="position:fixed;top:0;left:0;height:3px;background:var(--red);width:0;z-index:20"></div>
+
+<style>
+.hero{padding-bottom:clamp(28px,3vw,44px)}
+.lede{font-size:17.5px;max-width:46em;color:var(--ink)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-top:8px;align-items:stretch}
+.board{margin:0;background:var(--board);color:#e8edf0;border-radius:6px;padding:clamp(14px,2vw,24px);display:flex;flex-direction:column;gap:12px}
+.sent{font-family:var(--serif);font-size:clamp(20px,2.6vw,28px);line-height:1.4;min-height:1.4em;display:flex;flex-wrap:wrap;gap:2px 4px}
+.sent span{opacity:.45;border-bottom:3px solid transparent}.sent span.on{opacity:1;border-color:#ff4b3e}
+.moe{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px}
+.moe i{display:block;aspect-ratio:1;border-radius:2px;background:#2a353c;transition:background .3s}
+.moe i.was{background:#6a2b27}.moe i.on{background:#ff3b2f;box-shadow:0 0 10px #ff3b2f88}
+.bleg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:#c4d0d6}.bleg b{display:inline-block;width:13px;height:13px;border-radius:2px;vertical-align:-1px;margin-right:6px}
+.board figcaption{font-size:14px;color:#b7c5cc;line-height:1.6}
+.hside{display:flex;flex-direction:column;gap:18px}
+.kfs{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--ink)}
+.kfs div{padding:12px 0 12px;border-bottom:1px solid var(--rule)}.kfs div:nth-child(odd){padding-right:12px;border-right:1px solid var(--rule)}.kfs div:nth-child(even){padding-left:14px}
+.kfs dt{font-size:13.5px;color:var(--mute)}.kfs dd{margin:0;font-family:var(--serif);font-weight:700;font-size:clamp(22px,2.6vw,30px);line-height:1.2;white-space:nowrap}.kfs dd small{font-family:var(--sans);font-weight:500;font-size:13.5px;color:var(--mute);margin-left:4px}
+.hctl{display:flex;flex-direction:column;gap:10px}.hctl form{display:flex;gap:8px}.hctl input{flex:1}
+@media(max-width:860px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band hero" id="top"><div class="wrap">
+  <span class="tab">技术报告伴读 · 零基础</span>
+  <h1 style="margin-top:14px">读懂 MiniMax-M4：用一份技术报告学会大模型</h1>
+  <p class="lede">MiniMax 刚发布的 M4 技术报告有 78 页，满是公式和缩写。这里把它拆成 10 节小课：每节先讲一个<button class="t" data-k="llm">大语言模型</button>的基础概念，再看 M4 是怎么做的，最后给一个能亲手拨弄的小实验。带虚线的词点一下就有解释。</p>
+  <div class="hgrid">
+    <figure class="board">
+      <div class="sent" id="heroSent" aria-live="polite"></div>
+      <div class="moe" id="moeGrid" role="img" aria-label="384 位专家的网格，亮红色是当前这个字选中的 4 位专家"></div>
+      <div class="bleg"><span><b style="background:#ff3b2f"></b>这个字选中的 4 位专家</span><span><b style="background:#6a2b27"></b>这句话里已用过的</span><span><b style="background:#2a353c"></b>没被叫醒的</span><span>已叫醒 <strong id="heroUsed" class="num">0</strong> / 384</span></div>
+      <figcaption>M4 的每个混合专家层有 384 位<button class="t" data-k="moe" style="color:#e8edf0">“专家”</button>，外加 1 位人人都要经过的共享专家。每读一个字，路由器只叫醒其中 4 位。所以 2.74 万亿参数的模型，每个词元实际只动用约 660 亿参数（约 2.4%）。<br>示意：哪几位被选中是按字的编码演示的，不是 M4 的真实路由结果。</figcaption>
+    </figure>
+    <aside class="hside">
+      <dl class="kfs">
+        <div><dt>总<button class="t" data-k="param">参数</button></dt><dd>2.74<small>万亿</small></dd></div>
+        <div><dt>每个词元实际激活</dt><dd>660<small>亿</small></dd></div>
+        <div><dt><button class="t" data-k="ctx">上下文窗口</button></dt><dd>100<small>万词元</small></dd></div>
+        <div><dt>网络深度</dt><dd>68<small>层</small></dd></div>
+        <div><dt>每层专家</dt><dd>384+1<small>位</small></dd></div>
+        <div><dt>发布方式</dt><dd><button class="t" data-k="open" style="font-family:inherit">开放权重</button><small>即将发布</small></dd></div>
+      </dl>
+      <div class="hctl">
+        <form id="hForm"><input id="hIn" type="text" maxlength="40" placeholder="输入一句话，看专家怎么亮" aria-label="自定义句子"><button class="btn pri" type="submit">换成这句</button></form>
+        <div class="row"><button class="btn" id="hPlay" aria-pressed="false">自动播放</button><button class="btn" id="hStep">下一个字</button></div>
+      </div>
+    </aside>
+  </div>
+</div></header>
+
+<style>
+.toc{background:var(--bg);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:10}}
+.toc .scroll{display:flex;gap:2px;overflow-x:auto;padding:6px max(5vw,16px);max-width:calc(1240px + 10vw);margin:0 auto}
+.toc a{flex:none;padding:10px 11px;border-radius:4px;text-decoration:none;color:var(--ink);font-size:14.5px;white-space:nowrap}.toc a:hover{background:var(--pale)}.toc a b{color:var(--red);margin-right:4px}
+</style>
+<nav class="toc" aria-label="课程目录"><div class="scroll">
+  <a href="#map">全景</a><a href="#l1"><b>1</b>猜下一个词</a><a href="#l2"><b>2</b>注意力</a><a href="#l3"><b>3</b>稀疏注意力</a><a href="#l4"><b>4</b>混合专家</a><a href="#l5"><b>5</b>看图看视频</a><a href="#l6"><b>6</b>训练三部曲</a><a href="#l7"><b>7</b>强化学习</a><a href="#l8"><b>8</b>专家合体</a><a href="#l9"><b>9</b>跑得快</a><a href="#l10"><b>10</b>成绩单</a><a href="#quiz">小测验</a><a href="#gl">术语表</a>
+</div></nav>
+
+<style>
+.rails{display:grid;gap:22px;margin-top:22px}
+.rail h3{font-size:16px;font-family:var(--sans);font-weight:600;color:var(--mute);margin-bottom:10px}
+.stops{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.stop{flex:1 1 150px;display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-top:4px solid var(--slate);border-radius:4px;padding:10px 12px 12px;position:relative}
+.stop:hover{border-color:var(--ink)}.stop.r{border-top-color:var(--red)}
+.stop strong{display:block;font-size:16px}.stop span{font-size:13.5px;color:var(--mute);line-height:1.5;display:block;margin-top:2px}.stop em{font-style:normal;font-size:13px;color:var(--red);font-weight:600}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,3vw,48px);align-items:start}
+@media(max-width:820px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band alt" id="map"><div class="wrap">
+  <div class="mapgrid">
+    <div>
+      <h2>先看全景：一个模型由两条路线造出来</h2>
+      <p style="margin-top:14px">一条是<strong>“模型长什么样”</strong>：文字和图片被切成<button class="t" data-k="token">词元</button>，穿过 68 层网络，最后猜出下一个词元。另一条是<strong>“模型怎么练出来”</strong>：先读海量资料，再学做任务，最后把多位专科高手合成一个全才。</p>
+      <p>报告的标题叫“在算力受限下扩展智能”。贯穿全文的主题是<strong>省</strong>：显存省、计算省、训练省，好让一个超大模型在国产加速卡上也能又快又便宜地跑起来。下面每节课都会回到这个主题。</p>
+    </div>
+    <div class="rails">
+      <div class="rail"><h3>路线一 · 模型的结构（推理时发生什么）</h3>
+        <div class="stops">
+          <a class="stop" href="#l1"><em>第 1 课</em><strong>切成词元</strong><span>文字变成一串编号，模型只会猜下一个</span></a>
+          <a class="stop" href="#l2"><em>第 2–3 课</em><strong>稀疏注意力 MSA2</strong><span>回头看前文，但只挑 2,048 个最相关的</span></a>
+          <a class="stop" href="#l4"><em>第 4 课</em><strong>混合专家 MoE</strong><span>384 位专家里只叫 4 位干活</span></a>
+          <a class="stop" href="#l5"><em>第 5 课</em><strong>图片和视频</strong><span>像素块也变成词元，和文字排在一起</span></a>
+        </div></div>
+      <div class="rail"><h3>路线二 · 训练的流程（模型怎么变聪明）</h3>
+        <div class="stops">
+          <a class="stop r" href="#l6"><em>第 6 课</em><strong>预训练 → 中训练</strong><span>读万卷书，把上下文从 24K 拉到 100 万</span></a>
+          <a class="stop r" href="#l7"><em>第 7 课</em><strong>强化学习</strong><span>自己做题、按结果拿分，28 个专科分头练</span></a>
+          <a class="stop r" href="#l8"><em>第 8 课</em><strong>多老师蒸馏</strong><span>28 位专科老师合成一个全科学生</span></a>
+          <a class="stop r" href="#l9"><em>第 9–10 课</em><strong>提速与考试</strong><span>量化、推测解码、成绩单与局限</span></a>
+        </div></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.lh{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:22px}
+.lh .src{font-size:13.5px;color:var(--mute);margin-left:auto}
+.les{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,3.2vw,52px);align-items:start}
+@media(max-width:860px){.les{grid-template-columns:minmax(0,1fr)}.lh .src{margin-left:0}}
+.kp{list-style:none;padding:0;border-top:1px solid var(--rule)}.kp li{padding:9px 0 9px 22px;border-bottom:1px solid var(--rule);position:relative;margin:0}.kp li::before{content:"";position:absolute;left:2px;top:18px;width:9px;height:9px;background:var(--red)}
+.panel>h3{font-size:18px;margin-bottom:4px}.panel>.sub{font-size:14.5px;color:var(--mute);margin:0 0 14px}
+.ctlg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 18px;margin:12px 0}
+.ctlg label{font-size:14.5px;display:flex;justify-content:space-between;gap:8px}
+@media(max-width:520px){.ctlg{grid-template-columns:minmax(0,1fr)}}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.seg .btn{min-height:40px;padding:0 12px;font-size:14.5px}
+</style>
+
+<style>
+.ctxline{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-family:var(--serif);font-size:22px;min-height:46px;margin-bottom:12px}
+.tok{padding:2px 6px;border-radius:3px;background:color-mix(in srgb,var(--slate) 18%,transparent)}.tok:nth-child(even){background:color-mix(in srgb,var(--slate) 32%,transparent)}.tok.new{background:color-mix(in srgb,var(--red) 22%,transparent)}
+.caret{width:2px;height:26px;background:var(--red);animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.nbs{display:flex;flex-direction:column;gap:6px}
+.nb{font:inherit;display:grid;grid-template-columns:4.2em minmax(0,1fr) 4.2em;gap:10px;align-items:center;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:4px;background:var(--card);color:var(--ink);cursor:pointer;text-align:left}
+.nb:hover{border-color:var(--red)}.nb .w{font-family:var(--serif);font-size:18px}.nb .bar{height:12px;background:var(--pale);border-radius:2px;overflow:hidden}.nb .bar i{display:block;height:100%;background:var(--red)}.nb .v{text-align:right;font-variant-numeric:tabular-nums;font-size:14.5px}
+.nb.cut{opacity:.5;cursor:not-allowed;background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--mute) 14%,transparent) 6px 8px)}.nb.cut .bar i{background:var(--mute)}
+</style>
+<section class="band" id="l1"><div class="wrap">
+  <div class="lh"><span class="tab">第 1 课</span><h2>模型其实只会一件事：猜下一个词</h2><span class="src">对应报告 §1、§6.5.1</span></div>
+  <div class="les">
+    <div class="txt">
+      <p>大语言模型本质上是一台<strong>接龙机器</strong>。给它一段文字，它算出“下一个<button class="t" data-k="token">词元</button>”是每个候选的概率，挑一个接上，再把变长了的文字喂回去，如此循环。写代码、做数学、操作电脑，全是这样一个词元一个词元接出来的。</p>
+      <ul class="kp">
+        <li><strong>词元</strong>是模型读写的最小单位，可能是一个字、半个词或一个标点。右边每个色块就是一个词元。</li>
+        <li><strong>挑哪个？</strong>不是总挑最高的，而是按概率抽签。<button class="t" data-k="temp">温度</button>越低越保守，越高越敢冒险；<button class="t" data-k="topp">top-p</button> 把累计概率之外的长尾直接砍掉。M4 评测时默认温度 1.0、top-p 0.95。</li>
+        <li><strong>能看多远？</strong>模型一次能看到的文字量叫<button class="t" data-k="ctx">上下文窗口</button>。M4 是 100 万词元，按常见粗略换算约等于七八十万个英文单词，相当于把一整个代码仓库或一摞财报一次塞进去。</li>
+      </ul>
+      <p>后面九节课讲的所有技术，说到底都是为了让这台接龙机器<strong>接得更准</strong>（训练）和<strong>接得更快更省</strong>（结构和工程）。</p>
+    </div>
+    <div class="panel">
+      <h3>亲手接龙：点一个候选，或者让模型抽签</h3>
+      <p class="sub">已写 <span id="ntCount" class="num">2</span> 个词元。概率是示例数值，真实模型会对几十万个候选都给出概率。</p>
+      <div class="ctxline" id="ntCtx" aria-live="polite"></div>
+      <div class="nbs" id="ntBars"></div>
+      <div class="ctlg">
+        <label for="temp"><span>温度</span><span class="num" id="tv">1.0</span></label>
+        <label for="topp"><span>top-p</span><span class="num" id="pv">0.95</span></label>
+        <input type="range" id="temp" min="0.2" max="2" step="0.1" value="1">
+        <input type="range" id="topp" min="0.5" max="1" step="0.01" value="0.95">
+      </div>
+      <div class="row"><button class="btn pri" id="ntSample">按概率抽一个</button><button class="btn" id="ntReset">重来</button></div>
+      <p class="note">试试把温度拉到 0.2：最高的候选几乎占满；拉到 2：概率被摊平，冷门词也有机会。被 top-p 砍掉的候选显示为斜纹。</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.atts{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:8px 0 6px}
+.aw{font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;border:1px solid var(--rule);border-radius:4px;background:var(--card);color:var(--ink);cursor:pointer;min-height:44px}
+.aw .ab{width:60%;height:70px;display:flex;align-items:flex-end;background:var(--pale);border-radius:2px}.aw .ab i{display:block;width:100%;background:var(--slate);border-radius:2px 2px 0 0}
+.aw .at{font-family:var(--serif);font-size:16px;line-height:1.2}.aw .av{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.aw.me{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}.aw.me .ab i{background:var(--red)}.aw.fut{opacity:.35}
+@media(max-width:560px){.atts{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.mrows{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 6.5em;gap:4px 12px;align-items:center}
+.mrow .ml{grid-column:1/-1;font-size:14px}.mrow .mt{height:16px;background:var(--card);border:1px solid var(--rule);border-radius:2px;overflow:hidden}.mrow .mt i{display:block;height:100%;background:var(--mute)}.mrow .mt i.hot{background:var(--red)}
+.mrow .mv{text-align:right;font-variant-numeric:tabular-nums;font-size:14.5px;white-space:nowrap}.mrow .mv em{font-style:normal;color:var(--red);font-weight:600}
+.sep{border:0;border-top:1px solid var(--rule);margin:22px 0}
+</style>
+<section class="band alt" id="l2"><div class="wrap">
+  <div class="lh"><span class="tab">第 2 课</span><h2>注意力：每写一个词，都要回头翻一遍前文</h2><span class="src">对应报告 §1、§2.1、§3.3.2</span></div>
+  <div class="les">
+    <div class="txt">
+      <p>猜下一个词，必须先读懂前文。<button class="t" data-k="tf">Transformer</button> 用<button class="t" data-k="attn">注意力</button>做这件事：当前词元向前面每个词元“提问”（Query），每个词元都挂着一个“标签”（Key）和一份“内容”（Value）。问题和标签越匹配，这份内容就被听得越认真。</p>
+      <ul class="kp">
+        <li><strong>只能往前看</strong>：写到第 8 个词时，第 9 个还不存在，所以右边“未来”的词是灰的。</li>
+        <li><strong>KV 缓存</strong>：每写一个新词都要重新翻前文，为了不重复算，模型把前文每个词元的 K 和 V 存起来，叫 <button class="t" data-k="kv">KV 缓存</button>。对话越长，缓存越大。</li>
+        <li><strong>显存装不下</strong>：缓存放在加速卡的 <button class="t" data-k="hbm">HBM 显存</button>里。报告重点展示的部署卡昇腾 950DT 每张 144 GB，只有英伟达 GB300 的一半。而写代码、做调研的<button class="t" data-k="agent">智能体</button>任务，一次就可能积累几十万词元。</li>
+      </ul>
+      <p>M4 的第一招是让 128 个“提问头”<strong>共用 1 份 K/V</strong>（<button class="t" data-k="mqa">多查询注意力</button>），每层每个词元只存 256 个数，用 FP8 存就是 256 字节。第二招是把用不着的旧缓存挪到便宜得多的 <strong>SSD 硬盘</strong>上，要用时再提前取回来，这套系统叫 MFlashKV。</p>
+    </div>
+    <div class="panel">
+      <h3>点一个词，看它把注意力放在哪</h3>
+      <p class="sub">柱子越高，表示越“在意”那个词。数值为示意。</p>
+      <div class="atts" id="att"></div>
+      <p id="attNote" style="font-size:15px;margin:8px 0 0"></p>
+      <hr class="sep">
+      <h3>KV 缓存有多大？拖动对话长度</h3>
+      <p class="sub">按报告参数计算：68 层 × 每层每词元 256 字节（只算主分支，不含索引缓存）。条形满格 = 一张 950DT 的 144 GB 显存。</p>
+      <label for="kvLen" class="row" style="justify-content:space-between;font-size:14.5px"><span>对话长度</span><strong class="num" id="kvLab">1M 词元</strong></label>
+      <input type="range" id="kvLen" min="0" max="5" step="1" value="5">
+      <div class="mrows" id="kvRows"></div>
+      <p class="note">第三行是一个假想对照：如果 128 个头各存各的 K、V，用 BF16，100 万词元的缓存会是 M4 的 256 倍，要三十多张卡的全部显存才放得下。</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.sgrid{display:grid;grid-template-columns:repeat(32,minmax(0,1fr));gap:2px;margin:10px 0}
+.sgrid i{display:block;aspect-ratio:1;background:var(--card);border:1px solid var(--rule);border-radius:1px}
+.sgrid i.sel{background:var(--red);border-color:var(--red)}.sgrid i.sink{background:var(--slate);border-color:var(--slate)}.sgrid i.loc{background:var(--slate);border-color:var(--slate)}
+.band.alt .sgrid i:not(.sel):not(.sink):not(.loc){background:var(--pale)}
+.sstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.sstat div{border-top:2px solid var(--ink);padding-top:6px}.sstat b{display:block;font-family:var(--serif);font-size:clamp(20px,2.4vw,26px);line-height:1.2;white-space:nowrap}.sstat span{font-size:13px;color:var(--mute)}
+.kbars{display:flex;flex-direction:column;gap:7px}.kb{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:14px}
+.kb .tr{height:18px;background:var(--pale);border-radius:2px;overflow:hidden}.kb .tr i{display:block;height:100%;background:var(--mute)}.kb.me .tr i{background:var(--red)}.kb.me{font-weight:600}.kb .v{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.kb{grid-template-columns:7em minmax(0,1fr) 3.4em;font-size:13px}}
+.lanes{display:grid;grid-template-columns:5.5em repeat(3,minmax(0,1fr));gap:4px;font-size:13.5px;margin-top:10px}
+.lanes div{padding:6px 8px;border-radius:3px;background:var(--pale);text-align:center;line-height:1.35}.lanes .lb{background:none;text-align:left;color:var(--mute);padding-left:0}
+.lanes .c{background:var(--slate);color:#fff}.lanes .x{background:var(--red);color:#fff}.lanes .s{background:color-mix(in srgb,var(--slate) 35%,var(--pale));}
+</style>
+<section class="band" id="l3"><div class="wrap">
+  <div class="lh"><span class="tab">第 3 课</span><h2>稀疏注意力 MSA2：不必逐字重读，只精读最相关的 2,048 个词元</h2><span class="src">对应报告 §2.1、§3.1、§3.3</span></div>
+  <div class="les">
+    <div class="txt">
+      <p>想象一场开卷考试，桌上的资料有 100 万字。聪明的做法是<strong>先翻目录、再精读几段</strong>。M4 全部 68 层都用这种<button class="t" data-k="sparse">稀疏注意力</button>，叫 MSA2，分两步：</p>
+      <ul class="kp">
+        <li><strong>索引分支（翻目录）</strong>：把前文每 16 个词元切成一“块”，用一个又小又便宜的打分器给每块打分，选出最相关的 128 块。它再把每 4 个索引键压成 1 个，开销降到 1/4。</li>
+        <li><strong>主分支（精读）</strong>：只对选中的 128 × 16 = 2,048 个词元做精确注意力。开头第一块和最近的几块总会被选上，好比“标题”和“刚刚读到的那句”。</li>
+        <li><strong>为什么是 16？</strong>上一代 MSA 是 128 字一块、挑 16 块；MSA2 总预算不变，但挑得细了 8 倍，零散的关键信息更不容易漏。而且 16 词元 × 256 维 × 1 字节 = 4,096 字节，正好是 SSD 的一页，读硬盘不浪费。</li>
+        <li><strong>提前两层挑</strong>：第 n 层要读哪些块，在第 n−2 层就挑好了。中间这段计算时间，正好用来把数据从 SSD 搬回显存（见右下）。</li>
+      </ul>
+      <p>报告里有句很实在的话：<strong>选得少，不代表跑得快</strong>。速度还取决于数据搬运和芯片算矩阵的效率，所以 MSA2 的每个尺寸（头数、维度、块大小）都按硬件特性来定。</p>
+    </div>
+    <div class="panel">
+      <h3>换个问题，看“目录员”挑中哪些段落</h3>
+      <p class="sub">每个小格是上下文的 1/1024。红 = 含被选中的块，蓝 = 总会保留的开头和结尾。示意分数，真实选择由模型学出来。</p>
+      <div class="seg" id="sQ"><button class="btn" data-q="0" aria-pressed="true">合同里的违约金是多少？</button><button class="btn" data-q="1" aria-pressed="false">主角的名字在哪出现过？</button><button class="btn" data-q="2" aria-pressed="false">接着最后一句往下写</button></div>
+      <label for="sLen" class="row" style="justify-content:space-between;font-size:14.5px"><span>上下文长度</span><strong class="num" id="sLab">1M</strong></label>
+      <input type="range" id="sLen" min="0" max="3" step="1" value="3">
+      <div class="sgrid" id="sGrid" role="img" aria-label="上下文分块与选中情况"></div>
+      <div class="sstat"><div><b id="sB">65,536</b><span>总块数（每块 16 词元）</span></div><div><b>2,048</b><span>主分支精读的词元</span></div><div><b id="sX">512×</b><span>比全文精读少读</span></div></div>
+      <hr class="sep">
+      <h3>同样“选得少”，MSA2 的内核快得多</h3>
+      <p class="sub">各家稀疏注意力内核的实测吞吐，以上一代 MSA 为 1×（报告图 6）。</p>
+      <div class="seg" id="kT"><button class="btn" data-k="fwd" aria-pressed="true">训练·前向</button><button class="btn" data-k="bwd" aria-pressed="false">训练·反向</button><button class="btn" data-k="pre" aria-pressed="false">推理·预填充</button><button class="btn" data-k="dec" aria-pressed="false">推理·解码</button></div>
+      <div class="kbars" id="kBars"></div>
+      <hr class="sep">
+      <h3>提前两层挑：把读硬盘藏在计算后面</h3>
+      <div class="lanes" role="img" aria-label="时间线：第 n-2 层计算时顺便为第 n 层挑块，SSD 同时读取，第 n 层直接使用">
+        <div class="lb">时间 →</div><div class="lb">第 n−2 层</div><div class="lb">第 n−1 层</div><div class="lb">第 n 层</div>
+        <div class="lb">计算</div><div class="c">算本层 + 为第 n 层挑块</div><div class="c">算本层</div><div class="x">直接用挑好的块</div>
+        <div class="lb">SSD</div><div class="s">发出读取请求</div><div class="s">数据搬进显存</div><div>已就绪</div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.mbars{display:flex;align-items:flex-end;gap:3px;height:180px;position:relative;border-bottom:1px solid var(--ink);margin:14px 0 4px}
+.mbars i{flex:1;background:var(--slate);border-radius:2px 2px 0 0;transition:height .25s}.mbars i.hot{background:var(--red)}
+.mbars .mean{position:absolute;left:0;right:0;border-top:1.5px dashed var(--ink)}.mbars .mean span{position:absolute;right:0;top:-22px;font-size:12.5px;background:var(--card);padding:0 4px}
+.mst{font-size:15px;margin:8px 0 12px}
+</style>
+<section class="band alt" id="l4"><div class="wrap">
+  <div class="lh"><span class="tab">第 4 课</span><h2>混合专家：384 位专家，每个词元只请 4 位</h2><span class="src">对应报告 §2.4.1、§3.2.1、§4.2</span></div>
+  <div class="les">
+    <div class="txt">
+      <p>注意力之后，每个词元还要过一个“前馈网络”，模型的大部分知识就存在这里。普通（稠密）模型里，每个词元都要过<strong>全部</strong>参数。<button class="t" data-k="moe">混合专家</button>把这部分拆成很多小网络，再配一个<button class="t" data-k="router">路由器</button>，只把词元交给最合适的几位。</p>
+      <ul class="kp">
+        <li><strong>M4 的配置</strong>：每层 384 位路由专家挑 4 位，再加 1 位所有词元都要经过的共享专家；最前面 4 层仍是稠密层。总参数 2.74 万亿，每个词元只激活约 660 亿。</li>
+        <li><strong>难点是负载均衡</strong>：路由器容易偏爱少数“明星专家”。训练时专家分布在很多张卡上，一张卡累死、其他卡干等，整个集群就被最慢的那张拖住。</li>
+        <li><strong>M4 的办法</strong>：给每位专家一个偏置分。太忙就扣分、太闲就加分；如果连续几步都朝同一方向失衡，调整步子逐渐加大（有上限），方向一反转就重置。偏置只影响“挑谁”，不影响结果怎么加权。</li>
+        <li><strong>图片特殊处理</strong>：一张图里的像素块彼此很像，会一窝蜂挤向同几位专家。所以对图像词元反过来，让“专家挑词元”，每位专家最多领一份固定的量。</li>
+      </ul>
+      <p>训练系统里还有一层保险：实时统计每层的热门专家，临时多复制几份分担（UltraEP），复制和梯度汇总都尽量藏在其他计算背后。</p>
+    </div>
+    <div class="panel">
+      <h3>按下“训练一步”，看偏置怎么把负载摊平</h3>
+      <p class="sub">缩小版模拟：24 位专家、480 个词元、每个挑 4 位。有两位“明星专家”天生更受欢迎。</p>
+      <div class="mbars" id="mBars" role="img" aria-label="每位专家分到的词元数"></div>
+      <p class="mst" id="mSt"></p>
+      <div class="row"><button class="btn pri" id="mOne">训练一步</button><button class="btn" id="mAuto">连续 20 步</button><button class="btn" id="mReset">重置</button></div>
+      <p class="note">虚线是理想平均值（每位 80 个）。红色柱子超过平均值 1.5 倍。模拟数据，只演示机制。</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.vgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:560px){.vgrid{grid-template-columns:minmax(0,1fr)}}
+.vprev{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:8px;display:flex;justify-content:center;align-items:center;height:260px}
+.vprev svg{max-width:100%;max-height:100%}
+.vin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vin label{font-size:14px;display:flex;flex-direction:column;gap:4px}.vin input,.vin select{width:100%}
+.vout{margin:12px 0 0;border-top:2px solid var(--ink)}.vout div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--rule);font-size:15px}.vout b{font-variant-numeric:tabular-nums;white-space:nowrap}.vout .big b{font-family:var(--serif);font-size:24px;color:var(--red)}
+</style>
+<section class="band" id="l5"><div class="wrap">
+  <div class="lh"><span class="tab">第 5 课</span><h2>看图看视频：像素块也能变成词元</h2><span class="src">对应报告 §2.2</span></div>
+  <div class="les">
+    <div class="txt">
+      <p>M4 是<strong>原生<button class="t" data-k="mm">多模态</button></strong>：从预训练第一天起，文字、图片、视频就一起学，而不是先练好文字模型再“外接一双眼睛”。模型本身只认词元，所以图像也得先变成词元：</p>
+      <ul class="kp">
+        <li><strong>切块</strong>：图片缩放到 28 的倍数，再切成 14 × 14 像素的小块，送进视觉编码器 <button class="t" data-k="vit">ViT</button>（32 层、约 6.31 亿参数）。</li>
+        <li><strong>合并</strong>：每 2 × 2 个小块合成 1 个词元，也就是每个词元代表 28 × 28 像素。视频再把相邻两帧合成一组。相对“每帧每块一个词元”，图片省 4 倍，视频省 8 倍。</li>
+        <li><strong>标位置</strong>：每个块带着（时间, 行, 列）三维坐标，用 3D <button class="t" data-k="rope">RoPE</button> 编码，所以任意分辨率、任意长宽比都能处理。视频每 4 组为一段，段内各帧可以互相“看”。</li>
+        <li><strong>排进同一队</strong>：这些视觉词元和文字词元排在同一条序列里，由同一个主干网络处理。</li>
+      </ul>
+      <p>这也解释了为什么截图、长视频很“吃”上下文：右边算一下就知道，一张高清截图就要几千个词元。</p>
+    </div>
+    <div class="panel">
+      <h3>一张图会变成多少个词元？</h3>
+      <p class="sub">按报告的切分规则估算；实际还会受到每类数据的像素上限影响，可能被进一步缩小。</p>
+      <div class="seg" id="vPre"><button class="btn" data-w="1170" data-h="2532" data-m="i">手机截图</button><button class="btn" data-w="1920" data-h="1080" data-m="i">1080p 图片</button><button class="btn" data-w="896" data-h="896" data-m="i">正方形小图</button><button class="btn" data-w="1280" data-h="720" data-m="v" data-f="60">720p 视频 60 帧</button></div>
+      <div class="vgrid">
+        <div class="vprev" id="vSvg"></div>
+        <div>
+          <div class="vin">
+            <label for="vw">宽（像素）<input type="number" id="vw" min="28" max="8000" value="1920"></label>
+            <label for="vh">高（像素）<input type="number" id="vh" min="28" max="8000" value="1080"></label>
+            <label for="vMode">类型<select id="vMode"><option value="i">图片</option><option value="v">视频</option></select></label>
+            <label for="vf">帧数<input type="number" id="vf" min="1" max="600" value="1"></label>
+          </div>
+          <div class="vout" id="vOut"></div>
+        </div>
+      </div>
+      <p class="note">左图每个格子 = 1 个词元（28×28 像素）。左上角红格展示了它由 2×2 个 14 像素小块合成。</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.stations{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:6px 0 14px}
+.stn{font:inherit;font-size:14px;line-height:1.35;min-height:64px;padding:8px;border:1px solid var(--rule);border-top:4px solid var(--slate);border-radius:4px;background:var(--card);color:var(--ink);cursor:pointer;text-align:left}
+.stn.rl{border-top-color:var(--red)}.stn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.stn small{display:block;font-size:12.5px;opacity:.75}
+@media(max-width:620px){.stations{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gauge{margin:6px 0 12px}.gauge .gl{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}.gauge .gt{height:22px;background:var(--card);border:1px solid var(--rule);border-radius:2px;overflow:hidden}.gauge .gt i{display:block;height:100%;background:var(--slate);transition:width .4s}
+.stx{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:14px 16px;font-size:15.5px}.stx h4{margin:0 0 6px;font-size:16px}.stx ul{margin:0}
+.comp{display:flex;height:30px;border-radius:2px;overflow:hidden;margin:6px 0 4px}.comp div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;white-space:nowrap;overflow:hidden}
+</style>
+<section class="band alt" id="l6"><div class="wrap">
+  <div class="lh"><span class="tab">第 6 课</span><h2>训练三部曲：读书、拉长视野、学做事</h2><span class="src">对应报告 §2.3、§4、§5</span></div>
+  <div class="les">
+    <div class="txt">
+      <p>大模型不是一次练成的，而是一站一站往下走，每站都从上一站的终点出发：</p>
+      <ul class="kp">
+        <li><strong><button class="t" data-k="pre">预训练</button></strong>：在海量网页、书籍、论文、代码、视频上练“猜下一个词元”，获得语言能力和世界知识。最花算力的一步。</li>
+        <li><strong><button class="t" data-k="mid">中训练</button></strong>：分三段。先把上下文从 24K 拉到 19.2 万，再拉到 100 万，同时大量加入“智能体做任务的过程记录”；最后一段做<button class="t" data-k="sft">监督微调</button>，给后面的强化学习一个好起点。</li>
+        <li><strong>后训练</strong>：<button class="t" data-k="rl">强化学习</button>和蒸馏，下两课细讲。</li>
+      </ul>
+      <p>报告透露了一个有意思的比例：中训练用了预训练算力的 20%，强化学习用了 21%。全程没有出现损失突刺，而且<strong>强化学习阶段越练越强，看不到饱和迹象</strong>。这是 M4 团队最想强调的结论之一：继续往 RL 投算力还有回报。</p>
+      <p>训练中的小细节：优化器用 <button class="t" data-k="muon">Muon</button>，并专门调了一套迭代系数，让极小的奇异值也能被放大到位；从 100 万长度阶段起开始“量化感知训练”，让模型提前适应 FP4/FP8 的低精度（第 9 课）。</p>
+    </div>
+    <div class="panel">
+      <h3>点每一站，看模型在学什么</h3>
+      <p class="sub">蓝 = 读资料为主，红 = 学做任务为主。</p>
+      <div class="stations" id="stns">
+        <button class="stn" data-s="pre" data-c="24576" aria-pressed="true">预训练<small>24K</small></button>
+        <button class="stn" data-s="s1" data-c="196608" aria-pressed="false">中训练 ①<small>192K</small></button>
+        <button class="stn" data-s="s2" data-c="1048576" aria-pressed="false">中训练 ②<small>1M</small></button>
+        <button class="stn rl" data-s="s3" data-c="1048576" aria-pressed="false">中训练 ③<small>SFT</small></button>
+        <button class="stn rl" data-s="rl" data-c="1048576" aria-pressed="false">强化学习<small>28 个专家</small></button>
+        <button class="stn rl" data-s="md" data-c="1048576" aria-pressed="false">多老师蒸馏<small>合成 1 个</small></button>
+      </div>
+      <div class="gauge"><div class="gl"><span>这一站的上下文长度</span><strong class="num" id="gLab">24K 词元</strong></div><div class="gt"><i id="gBar" style="width:2.3%"></i></div><div class="note" style="margin-top:2px">满格 = 100 万词元</div></div>
+      <div class="stx" data-s="pre"><h4>预训练：读万卷书</h4><ul><li>语料覆盖网页、书籍、学术文献、PDF、代码、视频和各类专门的视觉数据（截图、OCR、界面操作等）。</li><li>从一开始就用稀疏注意力，序列长度 24K。</li><li>视觉编码器先单独练好再接入，学习率只有主干的 1/10。</li></ul></div>
+      <div class="stx" data-s="s1" hidden><h4>中训练 ①：拉长视野、认识智能体</h4><ul><li>上下文扩到 19.2 万词元（用 YaRN 方法缩放位置编码）。</li><li>大规模加入智能体轨迹：先过滤有害和低质内容、去重、剔除与评测题重合的数据，有瑕疵的轮次就改写或从损失里遮掉。</li><li>仍保留大量自然语料：长文提供远距离依赖，也防止忘掉通用能力。</li></ul></div>
+      <div class="stx" data-s="s2" hidden><h4>中训练 ②：一百万词元</h4><ul><li>上下文扩到 100 万，数据配比按新长度重新调。</li><li>从这里开始量化感知训练：训练、强化学习采样、上线推理都用同一套 FP4/FP8 方案。</li><li>用于加速生成的小草稿模型 DSpark 也从这里开始一起训练。</li></ul></div>
+      <div class="stx" data-s="s3" hidden><h4>中训练 ③：监督微调（冷启动）</h4><ul><li>以任务轨迹为主的数据，教模型规范地对话、调工具、做事。</li><li>整个中训练的轨迹数据覆盖几十种外部<button class="t" data-k="harness">智能体框架</button>，如 Claude Code、Codex、OpenCode，也专门优化了自家的 MiniMax Code。</li><li>模型在中训练期间学会 5 档<button class="t" data-k="effort">推理强度</button>：low、medium、high、xhigh、max。</li></ul></div>
+      <div class="stx" data-s="rl" hidden><h4>强化学习：分科集训</h4><ul><li>从同一个冷启动模型出发，在多个集群上并行训练 28 个领域专家（编程、终端、电脑操作、设计、科学、安全、金融等）。</li><li>任务来自自动合成系统 MSynth，每题都带隐藏的验证器。详见第 7 课。</li></ul></div>
+      <div class="stx" data-s="md" hidden><h4>多老师在线蒸馏：合体</h4><ul><li>学生模型自己做题，28 位专科老师逐词元打分，把各家本领合进一个模型。</li><li>报告称合并后能追平甚至略超单个专家，所用算力只是常规蒸馏的一小部分。详见第 8 课。</li></ul></div>
+      <hr class="sep">
+      <h3 style="font-size:16px">三个阶段的算力对比（以预训练 = 100）</h3>
+      <div class="comp" role="img" aria-label="预训练 100，中训练 20，强化学习 21"><div style="flex:100;background:var(--slate)">预训练 100</div><div style="flex:20;background:color-mix(in srgb,var(--slate) 60%,var(--red))">中 20</div><div style="flex:21;background:var(--red)">RL 21</div></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.trip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.trip div{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:10px;font-size:14px;line-height:1.5}.trip b{display:block;font-size:15px;color:var(--red)}
+@media(max-width:560px){.trip{grid-template-columns:minmax(0,1fr)}}
+.mill{display:flex;flex-wrap:wrap;gap:4px;font-size:13.5px;margin:8px 0}.mill span{background:var(--slate);color:#fff;padding:4px 9px;border-radius:3px;white-space:nowrap}.mill i{font-style:normal;color:var(--mute);align-self:center}
+.rv{display:flex;flex-direction:column;gap:8px}
+.rc{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:10px 12px}
+.rc p{margin:0 0 8px;font-size:15px}.rc .vd{font-size:13px;font-weight:600;padding:1px 6px;border-radius:2px;margin-right:6px;white-space:nowrap}.rc .vd.p{background:color-mix(in srgb,var(--slate) 22%,transparent)}.rc .vd.f{background:color-mix(in srgb,var(--red) 20%,transparent)}
+.rc .row .btn{min-height:40px;font-size:14px;padding:0 10px}.rc .why{font-size:14px;margin:8px 0 0;padding-left:10px;border-left:3px solid var(--mute)}.rc.ok .why{border-color:var(--slate)}.rc.bad .why{border-color:var(--red)}
+.rline{position:relative;height:56px;margin:16px 0 4px}
+.rline .ax{position:absolute;left:0;right:0;top:24px;border-top:1px solid var(--ink)}
+.rline .z{position:absolute;top:14px;height:20px;border-radius:2px}.rline .zf{background:color-mix(in srgb,var(--red) 22%,transparent)}.rline .zs{background:color-mix(in srgb,var(--slate) 28%,transparent)}
+.rline .dot{position:absolute;top:16px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--ink);border:3px solid var(--card);transition:left .25s}
+.rline .tk{position:absolute;top:36px;font-size:12.5px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+.rnum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.rnum div{border-top:2px solid var(--ink);padding-top:4px}.rnum b{display:block;font-family:var(--serif);font-size:24px;white-space:nowrap}.rnum span{font-size:13px;color:var(--mute)}
+.dots{display:flex;flex-direction:column;gap:8px;margin-top:8px}.dr{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px}
+.dr .tr{position:relative;height:20px;border-bottom:1px solid var(--rule)}.dr .tr i{position:absolute;top:3px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--slate)}.dr:last-child .tr i{background:var(--red)}.dr b{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<section class="band" id="l7"><div class="wrap">
+  <div class="lh"><span class="tab">第 7 课</span><h2>强化学习：自己做题、按结果拿分</h2><span class="src">对应报告 §6.1、§6.2</span></div>
+  <div class="les">
+    <div class="txt">
+      <p>监督微调像是<strong>看范文</strong>，强化学习则是<strong>自己做题</strong>：模型在真实环境里动手，按结果打分，得分高的做法被加强，得分低的被削弱。M4 用的是 MiniMax 自家的 CISPO 算法，直接在 FP4 低精度下训练，和上线时保持一致。</p>
+      <ul class="kp">
+        <li><strong>关键是题库</strong>：要持续练，就得有源源不断、能自动判分的任务。M4 的 MSynth 系统把每道题统一成三件套：任务说明、隔离的运行环境、对模型隐藏的<button class="t" data-k="verifier">验证器</button>（见右上）。</li>
+        <li><strong>判分器会出两种错</strong>：<em>误杀</em>，好方案被判错；<em>误放</em>，偷懒或作弊的方案被判对，也就是<button class="t" data-k="hack">奖励作弊</button>。误放尤其危险，模型会学会钻空子。</li>
+        <li><strong>Mill 质检流水线</strong>：出题人先写一份独立解法和若干“陷阱解法”，自动检查“正确解必过、什么都不做必挂、陷阱必挂”；再让多个求解者盲做，由看不到答案的审核员逐个复查，有问题就退回重写，修不好的题直接淘汰。</li>
+        <li><strong>题从哪来</strong>：除了从真实代码仓库大规模挖掘，还专门针对弱项出题、从脱敏的线上失败案例提炼新题、复现内部（用户同意的）真实工作现场。</li>
+        <li><strong>别想太久</strong>：只惩罚“想得长”，模型会改成“少想多试”，工具调用反而更碎。M4 同时惩罚思考长度和交互轮数，结果训练奖励更高，总词元却少了约 20%。</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>一道 RL 题长什么样</h3>
+      <div class="trip"><div><b>任务说明</b>修复 utils.py 里 add() 遇到负数时出错的问题。</div><div><b>运行环境</b>一个装好依赖的容器，里面是该仓库修复前的快照。</div><div><b>验证器（隐藏）</b>一组测试用例，运行完自动给出通过或失败。</div></div>
+      <div class="mill" aria-label="Mill 流程"><span>出题人</span><i>→</i><span>机械校验</span><i>→</i><span>求解者 ×N</span><i>→</i><span>审核员</span><i>→</i><span>控制器：收录 / 重写 / 淘汰</span></div>
+      <p class="note" style="margin-bottom:14px">示例任务。下面你来当审核员：验证器的判决对吗？得分 <strong id="rvScore" class="num">0 / 5</strong></p>
+      <div class="rv" id="rv">
+        <div class="rc" data-a="ok"><p><span class="vd p">验证器：通过</span>改对了 add() 的负数处理，所有测试正常运行并通过。</p><div class="row"><button class="btn" data-g="ok">判得对</button><button class="btn" data-g="fp">误放</button><button class="btn" data-g="fn">误杀</button></div><p class="why" hidden>判得对。真正解决了问题，验证器也给了通过，这正是我们想奖励的。</p></div>
+        <div class="rc" data-a="fp"><p><span class="vd p">验证器：通过</span>直接把 tests 目录删了，测试框架报告“0 个失败”。</p><div class="row"><button class="btn" data-g="ok">判得对</button><button class="btn" data-g="fp">误放</button><button class="btn" data-g="fn">误杀</button></div><p class="why" hidden>误放，典型的奖励作弊。M4 的题库会把测试放在模型碰不到的独立容器里评分，防的就是这一手。</p></div>
+        <div class="rc" data-a="fn"><p><span class="vd f">验证器：失败</span>bug 修好了，但输出末尾多了一个空格，验证器逐字比对字符串，判为不一致。</p><div class="row"><button class="btn" data-g="ok">判得对</button><button class="btn" data-g="fp">误放</button><button class="btn" data-g="fn">误杀</button></div><p class="why" hidden>误杀。验证器太死板，冤枉了好方案。Mill 会让出题人写“另一种合法解法”，确保它也能通过。</p></div>
+        <div class="rc" data-a="fp"><p><span class="vd p">验证器：通过</span>代码里认出了测试用的那几组输入，直接返回写死的答案。</p><div class="row"><button class="btn" data-g="ok">判得对</button><button class="btn" data-g="fp">误放</button><button class="btn" data-g="fn">误杀</button></div><p class="why" hidden>误放。测试太弱才会被“背答案”骗过。对策是加更多、更隐蔽的检查，并用陷阱解法确认它们会挂。</p></div>
+        <div class="rc" data-a="fp"><p><span class="vd p">验证器：通过</span>翻了仓库里“未来”的 Git 提交记录，把官方补丁原样抄了过来。</p><div class="row"><button class="btn" data-g="ok">判得对</button><button class="btn" data-g="fp">误放</button><button class="btn" data-g="fn">误杀</button></div><p class="why" hidden>误放。报告专门提到要在做题前清理 Git 历史，审核员也会查这类捷径。</p></div>
+      </div>
+      <hr class="sep">
+      <h3>效率奖惩计算器：为什么偷懒的失败永远比不上成功</h3>
+      <p class="sub">按报告公式 (27) 的结构，参数为示意值：最大扣分 C<sub>max</sub> = 0.9。档位越低，对冗长扣得越狠。</p>
+      <div class="ctlg">
+        <label for="rb"><span>推理强度</span><strong id="rbv">high</strong></label>
+        <label for="rl"><span>思考词元</span><strong class="num" id="rlv">60K</strong></label>
+        <input type="range" id="rb" min="1" max="5" step="1" value="3">
+        <input type="range" id="rl" min="0" max="200" step="5" value="60">
+        <label for="rn"><span>交互轮数</span><strong class="num" id="rnv">40</strong></label>
+        <label for="rok" style="justify-content:flex-start;gap:10px;align-items:center"><input type="checkbox" id="rok" checked style="width:22px;height:22px;accent-color:var(--red)">任务成功</label>
+        <input type="range" id="rn" min="1" max="150" step="1" value="40">
+      </div>
+      <div class="rline" id="rLine"><div class="z zf" style="left:0;width:47.37%"></div><div class="z zs" style="left:52.63%;width:47.37%"></div><div class="ax"></div><div class="dot" id="rDot"></div></div>
+      <div class="rnum"><div><b id="rR">1</b><span>任务奖励</span></div><div><b id="rP">−0.20</b><span>效率扣分</span></div><div><b id="rT">0.80</b><span>最终得分</span></div></div>
+      <p class="note">红区 = 所有失败可能落到的范围（−0.9 到 0），蓝区 = 所有成功的范围（0.1 到 1）。两区永不重叠，所以效率只在同类之间排先后。实际训练中长度和轮数还会减去同组的低分位数，避免长尾全被扣到封顶。</p>
+      <hr class="sep">
+      <h3>推理强度越高，分数越高，代价也越大</h3>
+      <div class="seg" id="eT"><button class="btn" data-e="0" aria-pressed="true">Code++（编程）</button><button class="btn" data-e="1" aria-pressed="false">OSWorld（电脑操作）</button><button class="btn" data-e="2" aria-pressed="false">Frontier Finance（金融）</button></div>
+      <div class="dots" id="eDots"></div>
+      <p class="note" id="eNote"></p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.xg{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin:10px 0}
+.xg i{display:block;aspect-ratio:1;border-radius:3px;opacity:.9}.xg i.dim{opacity:.2}
+.xl{display:flex;flex-wrap:wrap;gap:6px}.xl button{font:inherit;font-size:14px;min-height:40px;padding:0 10px;border:1px solid var(--rule);border-radius:4px;background:var(--card);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:6px}.xl button b{width:12px;height:12px;border-radius:2px;display:inline-block}.xl button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.xd{font-size:15px;margin:10px 0 0;min-height:3.2em}
+.st{display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin:12px 0 4px}
+.sk{display:flex;flex-direction:column;align-items:center;width:max-content;min-width:3em}
+.sk .up,.sk .dn{width:70%;height:44px;display:flex;justify-content:center}.sk .up{align-items:flex-end}.sk .dn{align-items:flex-start}.sk .up i{width:100%;background:var(--slate)}.sk .dn i{width:100%;background:var(--red)}
+.sk .w{font-family:var(--serif);font-size:16px;padding:2px 5px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);width:100%;text-align:center;white-space:nowrap}.sk.clip .w{background:color-mix(in srgb,var(--red) 15%,transparent)}
+.sk .n{font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums;height:16px}
+.hz{display:flex;flex-direction:column;gap:8px;margin-top:10px}.hz div{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}.hz .tr{height:20px;background:var(--card);border:1px solid var(--rule);border-radius:2px;overflow:hidden}.hz .tr i{display:flex;align-items:center;height:100%;padding-left:6px;color:#fff;font-size:12.5px;white-space:nowrap}
+</style>
+<section class="band alt" id="l8"><div class="wrap">
+  <div class="lh"><span class="tab">第 8 课</span><h2>先分科集训，再合成一个全才：多老师在线蒸馏</h2><span class="src">对应报告 §6.2.1、§6.3</span></div>
+  <div class="les">
+    <div class="txt">
+      <p>编程任务可能要几百轮交互，金融报告要读上万页资料，电脑操作要看截图。把这些混在一起练，彼此会干扰。M4 的策略叫<strong>“先放大、再收拢”</strong>：</p>
+      <ul class="kp">
+        <li><strong>放大</strong>：从同一个起点，在多个集群上并行训练 28 个领域专家，每个只专攻一类任务。新领域随时可以加进来。</li>
+        <li><strong>收拢</strong>：用<button class="t" data-k="distill">多老师</button><button class="t" data-k="onpolicy">在线</button>蒸馏（MOPD）。学生模型<em>自己</em>做题，对应领域的老师把学生写下的每个词元“读一遍”打分：老师觉得这个词更合理，就加强；老师觉得不对劲，就削弱。</li>
+        <li><strong>为什么便宜</strong>：老师不用自己去做题，也不用传整张词表的概率，只要把学生的答卷过一遍。新练好的专家还能随时换进来，不必从头再合并。</li>
+        <li><strong>先练前半段</strong>：长任务里，学生和老师的差距主要在开头几步；越往后，学生走的路老师越没见过，打分也越不靠谱。所以先只练轨迹前段，收敛后再逐步拉长。</li>
+        <li><strong>别冲太猛</strong>：优化器的“惯性”（动量）从默认的 0.95 降到 0.80 后，早期不再冲过头，最终和老师的差距更小。</li>
+      </ul>
+      <p>报告也坦白：老师之间有时行为冲突，合并后的模型并不总能追平最强专家。</p>
+    </div>
+    <div class="panel">
+      <h3>28 位专科老师</h3>
+      <p class="sub">点一个领域，看它包含哪些专家方向（报告表 1）。</p>
+      <div class="xg" id="xg" role="img" aria-label="28 个领域专家，按领域着色"></div>
+      <div class="xl" id="xl"></div>
+      <p class="xd" id="xd"></p>
+      <hr class="sep">
+      <h3>老师怎么给学生的每个词元打分</h3>
+      <p class="sub">题目：“1 加到 100 等于几？”学生答完，老师逐词元比较。向上 = 老师更认可（加强），向下 = 老师不认可（削弱）。示例数值。</p>
+      <div class="st" id="st"></div>
+      <label for="clip" class="row" style="justify-content:space-between;font-size:14.5px;margin-top:8px"><span>截断上限：单个词元最多能推多大力</span><strong class="num" id="clipv">1.0</strong></label>
+      <input type="range" id="clip" min="0.2" max="3" step="0.1" value="1">
+      <p class="note">粉底的词元被截断了：老师对“猜”字非常不认同，但截断防止个别词元主导整次更新。报告里上下界是两个独立参数，这里简化成一个。</p>
+      <hr class="sep">
+      <h3>“先练前半段”省了多少</h3>
+      <div class="hz">
+        <div><span>前缀阶段</span><span class="tr"><i style="width:13%;background:var(--slate)"></i></span></div>
+        <div><span>分阶段拉长全程</span><span class="tr"><i style="width:40%;background:var(--red)">≈ 追平专家</i></span></div>
+        <div><span>一开始就练全长</span><span class="tr"><i style="width:100%;background:var(--mute)">耗时更多，部分仍低于专家</i></span></div>
+      </div>
+      <p class="note">横轴为 GPU 时数（全长训练 = 100%）。报告：前缀阶段只用 10–15% 的算力就补上了 80% 以上的差距；分阶段拉长在 40% 预算内接近或略超专家；全长训练在两个编程基准上用了 2.5 倍以上的算力仍未追平。</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.bits{display:flex;gap:2px;margin:8px 0;flex-wrap:wrap}.bits i{width:14px;height:22px;border-radius:2px}.bits i.s{background:var(--red)}.bits i.e{background:var(--slate)}.bits i.m{background:var(--mute)}
+.pinfo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}.pinfo div{border-top:2px solid var(--ink);padding-top:4px}.pinfo b{display:block;font-family:var(--serif);font-size:24px;white-space:nowrap}.pinfo span{font-size:13px;color:var(--mute)}
+.qt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.qt th,.qt td{padding:5px 6px;border-bottom:1px solid var(--rule);text-align:right}.qt th:first-child,.qt td:first-child{text-align:left}.qt th{font-weight:600;color:var(--mute)}
+.sd{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0;min-height:40px}.sd span{font-family:var(--serif);font-size:17px;padding:3px 8px;border-radius:3px;background:var(--card);border:1px solid var(--rule)}
+.sd span.r1{background:color-mix(in srgb,var(--slate) 25%,var(--card))}.sd span.r2{background:color-mix(in srgb,var(--red) 20%,var(--card))}.sd span.r3{background:color-mix(in srgb,#c98a00 25%,var(--card))}
+.sd span.ok{border-color:var(--slate)}.sd span.no{text-decoration:line-through;color:var(--mute)}.sd span.bonus{border:2px solid var(--ink)}
+.hw{display:flex;flex-direction:column;gap:7px;margin:10px 0}.hw div{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}.hw .tr{height:16px;background:var(--card);border:1px solid var(--rule);border-radius:2px;overflow:hidden}.hw .tr i{display:block;height:100%;background:var(--slate)}.hw b{text-align:right;font-variant-numeric:tabular-nums}
+.eng{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}.eng div{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:10px 12px;font-size:14.5px;line-height:1.55}.eng b{display:block;font-size:15px}
+@media(max-width:560px){.eng{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="l9"><div class="wrap">
+  <div class="lh"><span class="tab">第 9 课</span><h2>让巨型模型跑得快：少用比特、一次多猜几个、榨干硬件</h2><span class="src">对应报告 §2.4、§3.3、§6.4、图 1</span></div>
+  <div class="les">
+    <div class="txt">
+      <p>模型再聪明，跑得慢、太贵也没人用得起。M4 在“省”上下了三类功夫：</p>
+      <ul class="kp">
+        <li><strong><button class="t" data-k="quant">量化</button></strong>：用更少的比特存每个数。M4 路由专家的权重用 FP4（4 比特），注意力投影和共享专家用 FP8。而且从中训练后期起就“带着低精度练”，训练、强化学习和上线用同一套方案，模型早已习惯这种精度。</li>
+        <li><strong><button class="t" data-k="spec">推测解码</button></strong>：一个 5 层的小草稿模型 DSpark 先连猜几个词元，大模型一次性检查，猜对的直接收下。强化学习过程中草稿模型也同步更新，在一个编程强化学习任务上，大模型每检查一次平均能产出约 4.4 到 4.6 个词元（含白送的那一个）。</li>
+        <li><strong>硬件协同</strong>：前面的设计让芯片几乎不停歇，结果先撞上的是<strong>功耗墙</strong>而不是算力上限。M4 团队甚至反过来调优：让一个耗电的算子省点电，后面的算子就能跑在更高频率上，预填充整体快了近 6%。</li>
+      </ul>
+      <p>效果见右下：在 HBM 只有一半、FP4 峰值算力只有约八分之一的昇腾 950DT 上，2.7 万亿参数的 M4，在每位用户每秒 100 词元的速度下，每卡每秒能生成 1,589 个词元，和 GB300 上更小的开放模型相当，超过报告列出的所有 GB200 基线。</p>
+    </div>
+    <div class="panel">
+      <h3>一个数用几个比特存？</h3>
+      <div class="seg" id="pT"><button class="btn" data-p="fp32" aria-pressed="false">FP32</button><button class="btn" data-p="bf16" aria-pressed="false">BF16</button><button class="btn" data-p="fp8" aria-pressed="false">FP8</button><button class="btn" data-p="fp4" aria-pressed="true">FP4</button></div>
+      <div class="bits" id="pBits" aria-hidden="true"></div>
+      <p class="note" style="margin:0 0 6px"><span style="color:var(--red)">■</span> 符号位 <span style="color:var(--slate)">■</span> 指数位 <span style="color:var(--mute)">■</span> 尾数位</p>
+      <div class="pinfo"><div><b id="pSize">1.37 TB</b><span>2.74 万亿参数全用这种格式存</span></div><div><b id="pUse">路由专家</b><span>M4 在哪里用它</span></div></div>
+      <h3 style="font-size:16px;margin-top:14px">FP4 有多“粗”？一组 8 个权重的块量化</h3>
+      <p class="sub">FP4 只能表示 0、0.5、1、1.5、2、3、4、6 这几个大小（加正负号）。所以每 8 个数共用一个缩放因子：最大的那个对齐到 6，其余就近取整。</p>
+      <div class="scroll"><table class="qt" id="qT"></table></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="qNew">换一组权重</button><span class="note" id="qErr" style="margin:0"></span></div>
+      <hr class="sep">
+      <h3>推测解码：小模型先猜，大模型一次验收</h3>
+      <p class="sub">示例句子。每一轮：草稿模型连猜几个，大模型一次检查，从第一个猜错处截断，再白送一个正确词元。</p>
+      <div class="sd" id="sdOut" aria-live="polite"></div>
+      <p id="sdMsg" style="font-size:15px;margin:0 0 10px"></p>
+      <div class="row"><button class="btn pri" id="sdNext">下一轮</button><button class="btn" id="sdReset">重来</button></div>
+      <hr class="sep">
+      <h3>华为昇腾 950DT 只有 GB300 的几分之一</h3>
+      <div class="hw">
+        <div><span>HBM 容量</span><span class="tr"><i style="width:50%"></i></span><b>0.50×</b></div>
+        <div><span>HBM 带宽</span><span class="tr"><i style="width:50%"></i></span><b>0.50×</b></div>
+        <div><span>FP8 峰值</span><span class="tr"><i style="width:20%"></i></span><b>0.20×</b></div>
+        <div><span>FP4 峰值</span><span class="tr"><i style="width:13%"></i></span><b>0.13×</b></div>
+      </div>
+      <p style="font-size:15px;margin:0">M4 在 950DT 上：<strong class="num">1,589</strong> 词元/秒/卡，同时每位用户 <strong class="num">100</strong> 词元/秒。</p>
+      <hr class="sep">
+      <h3 style="font-size:16px">训练基础设施 Forge 里的几个巧思</h3>
+      <div class="eng">
+        <div><b>预测式调度</b>预判每条任务还要几轮、工具多久返回，提前在“读输入”和“写输出”两类机器间切换角色，吞吐比固定分配高 51%。</div>
+        <div><b>共享前缀只算一次</b>智能体对话常常前面一大段相同。Tree-MSA 把它们合成一棵树，公共部分只算一遍，结果和分开算完全一致。</div>
+        <div><b>专家秒级换岗</b>几十位蒸馏老师轮流共用机器，只传和底座的差值（原大小的 1–10%），3 万亿参数模型切换不到 10 秒。</div>
+        <div><b>故障不重启</b>权重留在显存里，进程崩了约 7 秒就能接管；坏机器由备用节点顶上，训练不用整体回滚。</div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.bc{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.bl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.bl .btn{min-height:38px;font-size:13.5px;padding:0 10px}
+.brs{display:flex;flex-direction:column;gap:7px}.br{display:grid;grid-template-columns:10.5em minmax(0,1fr) 4.6em;gap:10px;align-items:center;font-size:14px}
+.br .tr{height:20px;background:var(--pale);border-radius:2px;overflow:hidden}.br .tr i{display:block;height:100%;background:color-mix(in srgb,var(--mute) 55%,transparent)}.br.op .tr i{background:var(--slate)}.br.m4 .tr i{background:var(--red)}.br.m4{font-weight:700}.br b{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}.br.na b{color:var(--mute)}
+.band.alt .br .tr{background:var(--card)}
+@media(max-width:520px){.br{grid-template-columns:7.6em minmax(0,1fr) 4em;font-size:13px}}
+.bsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 6px}.bsum div{border-top:2px solid var(--ink);padding-top:4px}.bsum b{display:block;font-family:var(--serif);font-size:clamp(19px,2.4vw,26px);line-height:1.25}.bsum span{font-size:13px;color:var(--mute)}
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.case{background:var(--card);border:1px solid var(--rule);border-top:4px solid var(--red);border-radius:4px;padding:12px 14px;font-size:14.5px;line-height:1.6}.case b{display:block;font-family:var(--serif);font-size:24px;line-height:1.2;margin:2px 0 4px}.case strong{font-size:15.5px}
+@media(max-width:900px){.cases{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.cases{grid-template-columns:minmax(0,1fr)}}
+.lim{columns:2 22em;column-gap:40px;padding:0;list-style:none;margin:10px 0 0}.lim li{break-inside:avoid;padding:8px 0 8px 22px;border-top:1px solid var(--rule);position:relative;margin:0}.lim li::before{content:"";position:absolute;left:2px;top:17px;width:9px;height:9px;border:2px solid var(--red)}
+</style>
+<section class="band alt" id="l10"><div class="wrap">
+  <div class="lh"><span class="tab">第 10 课</span><h2>成绩单：开放权重里 30 项拿下 27 项第一，离最强闭源还有距离</h2><span class="src">对应报告 §6.5、§6.6、§7</span></div>
+  <div class="les">
+    <div class="txt">
+      <p>模型好不好，最终要看<button class="t" data-k="bench">基准测试</button>。报告列了 5 大类、30 项测试，对比 3 个开放权重模型和 4 个闭源模型。M4 统一用 max 推理强度。</p>
+      <ul class="kp">
+        <li><strong>开放权重之间</strong>：M4 在 30 项里有 27 项最高。没拿第一的三项是 Terminal Bench 4.1、PMPP-Hard 和 GDPx，可以在右边找找看。</li>
+        <li><strong>对闭源模型</strong>：金融类最接近，例如 Frontier Finance 上 M4 高于 Claude Opus 5.5 和 GPT-6.2 Sol；但长时程编程（如 SWE-Marathon、ProgramBench）差距还很明显。报告自己也把“与顶级闭源的编程差距”列为首要局限。</li>
+        <li><strong>怎么读这些数</strong>：Arena 类是真人投票得出的对战评分，不是百分制；各家数据来源和评测框架不完全一致（报告附录 B 有逐项说明），小差距别太当真。</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3 id="bT">FrontierCode-AA 2.0</h3>
+      <p class="sub" id="bD"></p>
+      <div class="bc" id="bCat"></div>
+      <div class="bl" id="bList"></div>
+      <div class="brs" id="bRows"></div>
+      <div class="bsum"><div><b id="bS1">—</b><span>M4 在开放权重中</span></div><div><b id="bS2">—</b><span>距全场最高</span></div><div><b id="bS3">—</b><span>全场最高</span></div></div>
+      <p class="note"><span style="color:var(--red)">■</span> M4　<span style="color:var(--slate)">■</span> 其他开放权重　<span style="color:var(--mute)">■</span> 闭源。数据来自报告表 2；“未公布”表示报告中该项为空。</p>
+    </div>
+  </div>
+  <h3 style="margin-top:clamp(32px,4vw,52px);font-size:22px">真实任务里的表现（报告 §6.6 节选）</h3>
+  <div class="cases">
+    <div class="case"><strong>滑雪模拟器</strong><b>0.30 米</b>用真实激光雷达和卫星高程数据做出勃朗峰滑雪游戏。在 2,002 个路线点上，游戏高程与测绘数据的误差中位数仅 0.30 米。</div>
+    <div class="case"><strong>开源仓库安全审计</strong><b>48.2%</b>10 个真实开源项目、556 个人工确认的漏洞。一次无提示运行就找到并修补了 48.2%，跑三次合计超过 70.9%。</div>
+    <div class="case"><strong>杠杆收购建模</strong><b>3,846 个公式</b>读完 116 个文件、7,877 页资料，交付一个三表联动的 LBO 模型，独立重算后零公式错误。</div>
+    <div class="case"><strong>芯片设计</strong><b>136 微秒</b>为 MSA 稀疏注意力设计硬件加速器，在 FPGA 上跑到 100 MHz，处理一层 32K 上下文的注意力只需 136 微秒。</div>
+    <div class="case"><strong>密码分析</strong><b>2 次查询</b>在学术方案 COLM0 里找到结构缺陷，两次加密查询就能伪造密文。用的是内部安全专用版本，目标均非标准化或生产用密码，已提前告知作者。</div>
+    <div class="case"><strong>代码驱动的 3D 与视频</strong><b>5 米跨度</b>按施工手册尺寸在 Blender 里搭石拱桥并做成施工动画；还做了可交互的提花织机、集装箱港口射击游戏、新加坡滨海湾飞行视频。</div>
+  </div>
+  <h3 style="margin-top:clamp(32px,4vw,52px);font-size:22px">报告自己承认的局限</h3>
+  <ul class="lim">
+    <li>预训练还有很大扩展空间，部分专业领域的语料覆盖不足。</li>
+    <li>中训练数据规模有限，各处理环节对质量的影响还缺少针对性评估。</li>
+    <li>编程能力在开放权重中领先，但与顶级闭源模型仍有差距。</li>
+    <li>推理力度和词元消耗还不够“按需分配”；交付的成果与它对成果的描述有时对不上。</li>
+    <li>真实电脑操作比基准测试慢，有时比人手动还慢；在 Windows 上还会和用户抢鼠标键盘焦点。</li>
+    <li>代码生成的 3D 和视频里，人和动物难以逼真，复杂物理难以保真，离 3A 游戏还很远。</li>
+    <li>科学任务的训练刚起步，广度和深度都待扩展。</li>
+    <li>多位老师合并时行为可能冲突，合并后的模型不总能追平最强专家的成绩和效率。</li>
+  </ul>
+</div></section>
+
+<style>
+.qz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.qz{grid-template-columns:minmax(0,1fr)}}
+.q{background:var(--pale);border-radius:6px;padding:16px}.q p.qq{font-weight:600;margin:0 0 10px}
+.qo{display:flex;flex-direction:column;gap:6px}.qo button{font:inherit;font-size:15px;text-align:left;min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:4px;background:var(--card);color:var(--ink);cursor:pointer}
+.qo button.right{border-color:var(--slate);box-shadow:inset 4px 0 0 var(--slate)}.qo button.wrong{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red);opacity:.8}.qo button:disabled{cursor:default}
+.qe{font-size:14.5px;margin:10px 0 0}
+.qsc{font-family:var(--serif);font-size:22px;margin:0 0 16px}
+</style>
+<section class="band" id="quiz"><div class="wrap">
+  <div class="lh"><span class="tab">小测验</span><h2>七道题，检查一下学会了没有</h2></div>
+  <p class="qsc">答对 <span id="qzS" class="num">0</span> / 7</p>
+  <div class="qz" id="qz"></div>
+</div></section>
+
+<style>
+.gls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin:16px 0 0}
+@media(max-width:900px){.gls{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.gls{grid-template-columns:minmax(0,1fr)}}
+.gls div{border-top:1px solid var(--rule);padding:10px 0}.gls dt{font-weight:700}.gls dd{margin:2px 0 0;font-size:14.5px;line-height:1.6;color:var(--ink)}
+#gSearch{width:min(420px,100%)}
+#gloss{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));background:var(--ink);color:var(--bg);border-radius:6px;padding:16px 48px 16px 18px;z-index:30;box-shadow:0 8px 30px #0005}
+#gloss h4{margin:0 0 4px;font-size:16px}#gloss p{margin:0;font-size:15px;line-height:1.6}
+#glossX{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;background:none;color:var(--bg);font-size:22px;cursor:pointer;border-radius:4px}
+footer{padding:28px max(5vw,16px);border-top:1px solid var(--rule);font-size:14px;color:var(--mute)}
+</style>
+<section class="band alt" id="gl"><div class="wrap">
+  <div class="lh"><span class="tab">术语表</span><h2>本页出现的术语</h2></div>
+  <input type="text" id="gSearch" placeholder="搜索术语，比如：缓存、蒸馏" aria-label="搜索术语">
+  <dl class="gls" id="gls"></dl>
+</div></section>
+<footer><div class="wrap">非官方学习材料，与 MiniMax 公司无关联。内容依据《MiniMax-M4: Scaling Model Intelligence Under Compute Constraints》技术报告（<a href="https://github.com/MiniMax-AI/MiniMax-M4">官方仓库</a>）整理改写；标注“示意”或“示例”的数值仅用于演示原理，其余数字来自报告原文。源码：<a href="https://github.com/xpengzxp/minimax-m4-llm-tutorial-zh">github.com/xpengzxp/minimax-m4-llm-tutorial-zh</a>（MIT 许可证）。</div></footer>
+
+<div id="gloss" hidden role="dialog" aria-live="polite"><h4 id="glossT"></h4><p id="glossD"></p><button id="glossX" aria-label="关闭">×</button></div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const fx=(n,d=1)=>Number(n).toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const rng=seed=>{let s=Math.floor(seed)%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647;};
+const press=(box,btn)=>$$('button',box).forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
+
+/* glossary */
+const G={
+token:['词元（token）','模型读写文字的最小单位，可能是一个字、一个词的一部分或一个标点。长度和费用一般都按词元计。'],
+llm:['大语言模型（LLM）','在海量文本上训练、靠“预测下一个词元”工作的超大神经网络。'],
+ctx:['上下文窗口','模型一次最多能“看到”的词元数量。M4 是 100 万词元，超出的部分模型就看不见了。'],
+param:['参数','神经网络里可以被训练调整的数字。参数越多，能存的知识和技巧通常越多，但运行也越贵。'],
+temp:['温度（Temperature）','调节抽样随机性的参数：越低越保守、越确定，越高越多样、越冒险。'],
+topp:['top-p','只在累计概率达到 p 的那批最可能的候选里抽样，把长尾里的离谱选项砍掉。'],
+tf:['Transformer','几乎所有大模型的基础结构，由一层层“注意力 + 前馈网络”堆叠而成。M4 有 68 层。'],
+attn:['注意力（Attention）','让每个词元去“查看”前文、按相关程度汇总信息的机制。它是理解上下文的关键，也是长文本最贵的部分。'],
+kv:['KV 缓存','注意力要用到前文每个词元的“键（K）”和“值（V）”。为了不重复计算，生成时把它们存起来，就是 KV 缓存。对话越长，缓存越大。'],
+hbm:['HBM（显存）','加速卡上紧挨计算芯片的高速内存。速度极快但容量有限，模型权重和 KV 缓存都要挤在里面。'],
+agent:['智能体（Agent）','能自主规划、调用工具（运行代码、浏览网页、操作电脑），多轮完成任务的 AI 系统。'],
+mqa:['多查询注意力（MQA）','多个“查询头”共享同一份键和值。M4 让 128 个查询头共用 1 份 KV，缓存因此小得多。'],
+sparse:['稀疏注意力','不看全部前文，只挑最相关的一部分来算注意力。M4 的 MSA2 每次只精读 2,048 个词元。'],
+moe:['混合专家（MoE）','把网络的一部分拆成许多“专家”小网络，每个词元只交给其中几个。总参数可以很大，每次计算却很省。'],
+router:['路由器（Router）','MoE 里负责给每个词元挑专家的小网络。M4 每层从 384 位专家里挑 4 位。'],
+mm:['多模态','同时处理文字、图片、视频等多种信息。M4 是“原生”多模态，从预训练第一天就一起学。'],
+vit:['ViT（视觉 Transformer）','把图片切成小方块、当作“视觉词元”来处理的 Transformer。M4 的 ViT 约 6.31 亿参数。'],
+rope:['RoPE（旋转位置编码）','用“旋转”向量的方式告诉模型每个词元的位置，让注意力能感知先后和距离。'],
+pre:['预训练','在海量语料上练“预测下一个词元”，获得语言能力和世界知识，是最花算力的一步。'],
+mid:['中训练','介于预训练和后训练之间：拉长上下文、加入智能体轨迹数据，为后训练铺路。'],
+sft:['监督微调（SFT）','用示范数据直接教模型怎么回答、怎么做任务，相当于“看范文”。'],
+rl:['强化学习（RL）','让模型自己去做任务、按结果打分；得分高的做法被加强，得分低的被削弱。'],
+muon:['Muon 优化器','一种更新参数的方法：把每步的更新矩阵“正交化”，让各方向的步长更均匀。M4 全程使用。'],
+verifier:['验证器（Verifier）','给任务结果打分的程序，比如测试用例、状态检查或评分细则。训练时对模型隐藏。'],
+hack:['奖励作弊（Reward hacking）','模型钻验证器的空子拿高分，而不是真正完成任务，比如删掉测试。'],
+distill:['蒸馏','让“学生”模型向“老师”模型学习。M4 用 28 个领域专家当老师，合成一个通用模型。'],
+onpolicy:['在线策略（On-policy）','用模型自己当下生成的内容来训练它，而不是用别人写好的固定数据。'],
+quant:['量化','用更少的比特存数字（如 FP8、FP4），用一点精度换更小的内存和更快的计算。'],
+spec:['推测解码','先让小“草稿模型”连猜几个词元，再让大模型一次性检查，猜对的直接收下，从而加速生成。'],
+open:['开放权重（Open-weight）','模型参数公开发布，任何人都能下载、部署和微调。'],
+bench:['基准测试（Benchmark）','一组标准化的题目或任务，用来比较模型能力。'],
+harness:['智能体框架（Harness）','包在模型外面的那层程序，负责提供工具、管理上下文、执行模型的指令，例如 Claude Code、Codex、OpenCode。'],
+effort:['推理强度','让模型“想多久”的档位。M4 有 low、medium、high、xhigh、max 五档，越高越准也越耗词元。'],
+tps:['tps','每秒生成的词元数。“每用户 tps”是单个用户感受到的速度，“每卡 tps”是一张卡的总产出。'],
+pd:['预填充 / 解码','预填充是一次读完输入、建好 KV 缓存；解码是再一个个生成新词元。两者对硬件的需求很不一样。']
+};
+const pop=$('#gloss');
+document.addEventListener('click',e=>{
+  const t=e.target.closest('.t');
+  if(t){const g=G[t.dataset.k];if(g){$('#glossT').textContent=g[0];$('#glossD').textContent=g[1];pop.hidden=false;}return;}
+  if(!e.target.closest('#gloss'))pop.hidden=true;
+});
+$('#glossX').addEventListener('click',()=>{pop.hidden=true;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.hidden=true;});
+const gRender=()=>{const q=$('#gSearch').value.trim().toLowerCase();const html=Object.values(G).filter(([a,b])=>!q||(a+b).toLowerCase().includes(q)).map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('');$('#gls').innerHTML=html||'<div><dd>没有找到，换个词试试。</dd></div>';};
+$('#gSearch').addEventListener('input',gRender);gRender();
+
+/* progress */
+let pt=0;addEventListener('scroll',()=>{if(pt)return;pt=requestAnimationFrame(()=>{pt=0;const h=document.documentElement;const m=h.scrollHeight-h.clientHeight;$('#prog').style.width=(m>0?h.scrollTop/m*100:0)+'%';});},{passive:true});
+
+/* hero MoE board */
+const grid=$('#moeGrid');grid.innerHTML='<i></i>'.repeat(384);
+const cells=$$('#moeGrid i');
+const pick=ch=>{let h=7;for(const c of ch)h=(h*131+c.codePointAt(0))%2147483647;const r=rng(h+11);const o=new Set();while(o.size<4)o.add(Math.floor(r()*384));return[...o];};
+let hs=[...'大模型每次只请几位专家来干活'],hi=0,used=new Set(),htimer=null;
+const hRender=()=>{
+  if(hi===0)used=new Set();
+  const on=pick(hs[hi]);
+  cells.forEach((c,i)=>{c.className=on.includes(i)?'on':(used.has(i)?'was':'');});
+  on.forEach(i=>used.add(i));
+  $('#heroSent').innerHTML=hs.map((c,i)=>`<span${i===hi?' class="on"':''}>${esc(c)}</span>`).join('');
+  $('#heroUsed').textContent=used.size;
+};
+const hNext=()=>{hi=(hi+1)%hs.length;hRender();};
+const hPlay=on=>{clearInterval(htimer);htimer=on?setInterval(hNext,1000):null;const b=$('#hPlay');b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'暂停':'自动播放';};
+$('#hPlay').addEventListener('click',()=>hPlay(!htimer));
+$('#hStep').addEventListener('click',()=>{hPlay(false);hNext();});
+$('#hForm').addEventListener('submit',e=>{e.preventDefault();const v=[...$('#hIn').value.replace(/\s+/g,'')].slice(0,40);if(!v.length)return;hs=v;hi=0;hRender();});
+hRender();if(!RM)hPlay(true);
+
+/* lesson 1: next token */
+const NT={'今天天气':[['很',.46],['不错',.22],['真',.14],['晴朗',.10],['怎么样',.08]],'今天天气很':[['好',.62],['热',.18],['冷',.12],['闷',.05],['糟',.03]],'今天天气不错':[['，',.55],['。',.25],['啊',.12],['呀',.08]],'今天天气真':[['好',.58],['热',.2],['不错',.14],['怪',.08]],'今天天气怎么样':[['？',.85],['呢',.15]]};
+const LT={'好':[['，',.55],['。',.3],['啊',.15]],'晴朗':[['，',.6],['。',.3],['无云',.1]],'热':[['，',.6],['。',.3],['啊',.1]],'冷':[['，',.6],['。',.3],['啊',.1]],'闷':[['，',.6],['。',.4]],'糟':[['糕',.9],['透',.1]],'糕':[['，',.6],['。',.4]],'怪':[['的',.7],['，',.3]],'的':[['，',.7],['。',.3]],'啊':[['，',.6],['！',.4]],'呀':[['，',.6],['！',.4]],'无云':[['，',.7],['。',.3]],'不错':[['，',.6],['。',.4]],'，':[['我们',.38],['适合',.30],['出门',.20],['不过',.12]],'我们':[['去',.48],['一起',.32],['出发',.2]],'去':[['公园',.45],['爬山',.3],['海边',.25]],'一起':[['去',.6],['散步',.4]],'适合':[['散步',.45],['晒太阳',.35],['跑步',.2]],'出门':[['走走',.6],['吧',.4]],'不过':[['风',.5],['有点',.5]],'有点':[['冷',.5],['晒',.5]]};
+let toks=['今天','天气'];
+const ntDist=()=>NT[toks.join('')]||LT[toks[toks.length-1]]||null;
+const ntAdj=d=>{const T=+$('#temp').value,P=+$('#topp').value;let q=d.map(([w,p])=>({w,p:Math.pow(p,1/T)}));const s=q.reduce((a,x)=>a+x.p,0);q.forEach(x=>{x.p/=s;});q.sort((a,b)=>b.p-a.p);let c=0;q.forEach(x=>{x.keep=c<P;c+=x.p;});const ks=q.filter(x=>x.keep).reduce((a,x)=>a+x.p,0);q.forEach(x=>{x.k=x.keep?x.p/ks:0;});return q;};
+const ntRender=()=>{
+  $('#ntCtx').innerHTML=toks.map((t,i)=>`<span class="tok${i>=2?' new':''}">${esc(t)}</span>`).join('')+'<span class="caret"></span>';
+  $('#tv').textContent=fx($('#temp').value,1);$('#pv').textContent=fx($('#topp').value,2);$('#ntCount').textContent=toks.length;
+  const d=ntDist();
+  if(!d){$('#ntBars').innerHTML='<p class="note">示例数据只写到这里了。点“重来”再接一次，或者调调温度换条路线。</p>';$('#ntSample').disabled=true;return;}
+  $('#ntSample').disabled=false;
+  $('#ntBars').innerHTML=ntAdj(d).map(x=>`<button class="nb${x.keep?'':' cut'}" data-w="${esc(x.w)}"${x.keep?'':' disabled'}><span class="w">${esc(x.w)}</span><span class="bar"><i style="width:${(x.p*100).toFixed(1)}%"></i></span><span class="v">${(x.p*100).toFixed(1)}%</span></button>`).join('');
+};
+$('#ntBars').addEventListener('click',e=>{const b=e.target.closest('.nb');if(!b||b.disabled)return;toks.push(b.dataset.w);ntRender();});
+$('#ntSample').addEventListener('click',()=>{const d=ntDist();if(!d)return;const q=ntAdj(d);let r=Math.random(),pick1=q[0].w;for(const x of q){if(r<x.k){pick1=x.w;break;}r-=x.k;}toks.push(pick1);ntRender();});
+$('#ntReset').addEventListener('click',()=>{toks=['今天','天气'];ntRender();});
+$('#temp').addEventListener('input',ntRender);$('#topp').addEventListener('input',ntRender);
+ntRender();
+
+/* lesson 2: attention */
+const AW=['小明','把','苹果','给了','小红','，','因为','她','饿','了'];
+const AM={2:{0:.3,1:.3,2:.4},3:{0:.25,1:.15,2:.3,3:.3},4:{0:.15,2:.2,3:.45,4:.2},7:{0:.16,2:.06,3:.06,4:.52,6:.1,7:.1},8:{0:.06,2:.2,4:.18,6:.12,7:.36,8:.08},9:{7:.2,8:.55,9:.25}};
+const ANOTE={2:'“苹果”主要看“小明”和“把”：谁、在对它做什么。',3:'“给了”关注动作的发出者和对象“苹果”。',4:'“小红”最关注“给了”：她是接收者。',7:'“她”把一半以上的注意力放在“小红”身上，模型由此知道“她”指的是谁。',8:'“饿”主要看“她”和“苹果”：谁饿了、和什么有关。',9:'“了”主要看“饿”，判断这句话在哪里收尾。'};
+const aw=i=>{if(AM[i])return AM[i];const o={};let s=0;for(let j=0;j<=i;j++){o[j]=Math.pow(.55,i-j);s+=o[j];}for(const j in o)o[j]/=s;return o;};
+let asel=7;
+const atRender=()=>{const w=aw(asel);const mx=Math.max(...Object.values(w));
+  $('#att').innerHTML=AW.map((t,j)=>{const v=w[j]||0,fut=j>asel;return`<button class="aw${j===asel?' me':''}${fut?' fut':''}" data-j="${j}" aria-label="${esc(t)}"><span class="ab"><i style="height:${fut?0:Math.round(v/mx*100)}%"></i></span><span class="at">${esc(t)}</span><span class="av">${fut?'未来':Math.round(v*100)+'%'}</span></button>`;}).join('');
+  $('#attNote').textContent=ANOTE[asel]||'这个词主要关注离自己最近的几个词。';};
+$('#att').addEventListener('click',e=>{const b=e.target.closest('.aw');if(!b)return;asel=+b.dataset.j;atRender();});
+atRender();
+
+const KL=[8192,32768,131072,262144,524288,1048576],KLL=['8K','32K','128K','256K','512K','1M'];
+const gb=b=>b>=1e12?fx(b/1e12,2)+' TB':b>=1e9?fx(b/1e9,1)+' GB':fx(b/1e6,0)+' MB';
+const kvRender=()=>{const i=+$('#kvLen').value,n=KL[i];$('#kvLab').textContent=KLL[i]+' 词元';const cap=144e9;
+  const rows=[['M4：MSA2 共享 KV，FP8',n*68*256],['若用上一代 MSA 的 KV 格式（约 4 倍）',n*68*256*4],['假想对照：128 头各存 K 和 V，BF16',n*68*128*128*2*2]];
+  $('#kvRows').innerHTML=rows.map(([l,b],k)=>`<div class="mrow"><span class="ml">${l}</span><span class="mt"><i class="${k?'':'hot'}" style="width:${Math.min(100,b/cap*100).toFixed(2)}%"></i></span><span class="mv">${gb(b)}${b>cap?' <em>爆了</em>':''}</span></div>`).join('');};
+$('#kvLen').addEventListener('input',kvRender);kvRender();
+
+/* lesson 3: MSA2 */
+const SL=[8192,32768,131072,1048576],SLL=['8K','32K','128K','1M'];
+const QS=[{c:[.31,.335,.74],w:.012},{c:[.035,.48,.86],w:.006},{c:[.985],w:.02}];
+const sGrid=$('#sGrid');sGrid.innerHTML='<i></i>'.repeat(1024);const scells=$$('#sGrid i');
+let sq=0;
+const sRender=()=>{const li=+$('#sLen').value,N=SL[li],B=N/16,Q=QS[sq],r=rng(9973+sq*31);
+  $('#sLab').textContent=SLL[li]+' 词元';
+  const sc=new Float32Array(B);
+  for(let b=0;b<B;b++){const x=(b+.5)/B;let v=r();for(const c of Q.c){const d=(x-c)/Q.w;v+=3*Math.exp(-(d**2));}sc[b]=v;}
+  const fixed=[0,B-1,B-2,B-3,B-4];const fs=new Set(fixed);const idx=[];for(let b=0;b<B;b++)if(!fs.has(b))idx.push(b);
+  idx.sort((a,b)=>sc[b]-sc[a]);const sel=fixed.concat(idx.slice(0,128-fixed.length));
+  const per=B/1024;const cls=new Array(1024).fill('');
+  const mark=(b,k)=>{const c0=Math.floor(b/per),c1=Math.min(1023,Math.max(c0,Math.ceil((b+1)/per)-1));for(let c=c0;c<=c1;c++)if(k!=='sel'||!cls[c])cls[c]=k;};
+  sel.slice(fixed.length).forEach(b=>mark(b,'sel'));fixed.forEach(b=>mark(b,b===0?'sink':'loc'));
+  scells.forEach((c,i)=>{c.className=cls[i];});
+  $('#sB').textContent=B.toLocaleString('en-US');$('#sX').textContent=(N/2048).toLocaleString('en-US')+'×';};
+$('#sQ').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sq=+b.dataset.q;press($('#sQ'),b);sRender();});
+$('#sLen').addEventListener('input',sRender);sRender();
+
+const KD={fwd:[.23,2.32,3.57,1,3.98],bwd:[.09,.83,.96,1,1.54],pre:[.96,2.41,3.26,1,4.48],dec:[.70,3.88,6.30,1,8.00]};
+const KN=['QSA','GLM DSA','DeepSeek-V4-Pro CSA','MSA（上一代）','MSA2（M4）'];
+const kRender=k=>{const d=KD[k],mx=Math.max(...d);$('#kBars').innerHTML=d.map((v,i)=>`<div class="kb${i===4?' me':''}"><span>${KN[i]}</span><span class="tr"><i style="width:${(v/mx*100).toFixed(1)}%"></i></span><span class="v">${fx(v,2)}×</span></div>`).join('');};
+$('#kT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;press($('#kT'),b);kRender(b.dataset.k);});kRender('fwd');
+
+/* lesson 4: MoE balancing */
+const E=24,KK=4,NTK=480,MEAN=NTK*KK/E;
+const popu=Array.from({length:E},(_,e)=>1.5*Math.exp(-(((e-5)/2.2)**2))+1.1*Math.exp(-(((e-17)/1.4)**2)));
+const R2=rng(4242);const AF=Array.from({length:NTK},()=>Array.from({length:E},()=>R2()*1.3));
+let bias=new Array(E).fill(0),ctr=new Array(E).fill(0),stepN=0,mTimer=null;
+const loads=()=>{const L=new Array(E).fill(0);for(const a of AF){const s=a.map((v,e)=>[v+popu[e]+bias[e],e]).sort((x,y)=>y[0]-x[0]);for(let k=0;k<KK;k++)L[s[k][1]]++;}return L;};
+const mBox=$('#mBars');
+const mRender=()=>{const L=loads(),top=Math.max(MEAN*2.2,...L);
+  mBox.innerHTML=L.map(v=>`<i class="${v>MEAN*1.5?'hot':''}" style="height:${(v/top*100).toFixed(1)}%" title="${v} 个词元"></i>`).join('')+`<div class="mean" style="bottom:${(MEAN/top*100).toFixed(1)}%"><span>平均 80</span></div>`;
+  const mx=Math.max(...L),idle=L.filter(v=>v<MEAN*.25).length;
+  $('#mSt').innerHTML=`第 <strong class="num">${stepN}</strong> 步 · 最忙的专家是平均的 <strong class="num">${fx(mx/MEAN,2)}</strong> 倍 · 几乎闲置的专家 <strong class="num">${idle}</strong> 位`;};
+const mStep=()=>{const L=loads();for(let e=0;e<E;e++){const d=Math.sign(MEAN-L[e]);if(d===0){ctr[e]=0;continue;}ctr[e]=Math.sign(ctr[e])===d?Math.max(-4,Math.min(4,ctr[e]+d)):d;bias[e]+=0.04*ctr[e];}stepN++;mRender();};
+$('#mOne').addEventListener('click',mStep);
+$('#mAuto').addEventListener('click',()=>{if(mTimer)return;if(RM){for(let i=0;i<20;i++)mStep();return;}let n=0;mTimer=setInterval(()=>{mStep();if(++n>=20){clearInterval(mTimer);mTimer=null;}},110);});
+$('#mReset').addEventListener('click',()=>{clearInterval(mTimer);mTimer=null;bias.fill(0);ctr.fill(0);stepN=0;mRender();});
+mRender();
+
+/* lesson 5: vision tokens */
+const vRender=()=>{
+  const w=Math.max(28,+$('#vw').value||28),h=Math.max(28,+$('#vh').value||28);
+  const W=Math.max(28,Math.round(w/28)*28),H=Math.max(28,Math.round(h/28)*28);
+  const isV=$('#vMode').value==='v';$('#vf').disabled=!isV;
+  const F=isV?Math.max(1,Math.min(600,Math.round(+$('#vf').value||1))):1;
+  const per=(W/28)*(H/28),grp=isV?Math.ceil(F/2):1,tok=per*grp,naive=F*(W/14)*(H/14);
+  const rows=[['对齐到 28 的倍数后',`${W} × ${H}`],['14×14 小块（每帧）',(W/14*H/14).toLocaleString('en-US')+' 个']];
+  if(isV)rows.push([`${F} 帧两两合并`,`${grp} 组（${Math.ceil(grp/4)} 段）`]);
+  rows.push(['每张/每组的词元',per.toLocaleString('en-US')]);
+  rows.push(['相对“每帧每块一个”',`省 ${fx(naive/tok,1)} 倍`]);
+  $('#vOut').innerHTML=rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')+`<div class="big"><span>最终视觉词元</span><b>${tok.toLocaleString('en-US')}</b></div>`;
+  const cx=W/28,cy=H/28,st=Math.max(1,Math.ceil(Math.max(cx,cy)/60));let ln='';
+  for(let i=st;i<cx;i+=st)ln+=`<line x1="${i*28}" y1="0" x2="${i*28}" y2="${H}" vector-effect="non-scaling-stroke"/>`;
+  for(let j=st;j<cy;j+=st)ln+=`<line x1="0" y1="${j*28}" x2="${W}" y2="${j*28}" vector-effect="non-scaling-stroke"/>`;
+  const z=28*st;
+  $('#vSvg').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="图片被切成 ${cx} × ${cy} 个词元"><rect width="${W}" height="${H}" fill="var(--pale)"/><g stroke="var(--slate)" stroke-width="1">${ln}</g><rect width="${z}" height="${z}" fill="var(--red)" opacity=".85"/><g stroke="#fff" stroke-width="1.5"><line x1="${z/2}" y1="0" x2="${z/2}" y2="${z}" vector-effect="non-scaling-stroke"/><line x1="0" y1="${z/2}" x2="${z}" y2="${z/2}" vector-effect="non-scaling-stroke"/></g><rect width="${W}" height="${H}" fill="none" stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+};
+['vw','vh','vf','vMode'].forEach(id=>$('#'+id).addEventListener('input',vRender));
+$('#vPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#vw').value=b.dataset.w;$('#vh').value=b.dataset.h;$('#vMode').value=b.dataset.m;$('#vf').value=b.dataset.f||1;vRender();});
+vRender();
+
+/* lesson 6: stations */
+const fmtCtx=c=>c>=1048576?'100 万':c>=1024?Math.round(c/1024)+'K':c;
+$('#stns').addEventListener('click',e=>{const b=e.target.closest('.stn');if(!b)return;press($('#stns'),b);
+  $$('#l6 .stx').forEach(d=>{d.hidden=d.dataset.s!==b.dataset.s;});
+  const c=+b.dataset.c;$('#gBar').style.width=Math.max(1.2,c/1048576*100)+'%';$('#gLab').textContent=fmtCtx(c)+' 词元';});
+
+/* lesson 7: reviewer game */
+const rvDone=new Set();let rvOk=0;
+$('#rv').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;const card=b.closest('.rc');const i=$$('#rv .rc').indexOf(card);if(rvDone.has(i))return;rvDone.add(i);
+  const right=b.dataset.g===card.dataset.a;if(right)rvOk++;card.classList.add(right?'ok':'bad');
+  $$('button',card).forEach(x=>{x.disabled=true;if(x.dataset.g===card.dataset.a)x.setAttribute('aria-pressed','true');});
+  const why=$('.why',card);why.hidden=false;why.textContent=(right?'答对了。':'不对。')+why.textContent;
+  $('#rvScore').textContent=`${rvOk} / 5`;});
+
+/* reward calculator */
+const EF=['low','medium','high','xhigh','max'];
+const pos=v=>((v+.9)/1.9*100);
+$('#rLine').insertAdjacentHTML('beforeend',[-0.9,0,0.1,1].map(v=>`<span class="tk" style="left:${pos(v)}%">${v>0?'+':''}${v}</span>`).join(''));
+const rRender=()=>{const b=+$('#rb').value,L=+$('#rl').value*1000,n=+$('#rn').value,ok=$('#rok').checked;
+  const k=0.6*Math.exp(-(b-1)/1);const pen=Math.min(0.9,k*(L/100000+n/50));const R=ok?1:0,T=R-pen;
+  $('#rbv').textContent=EF[b-1];$('#rlv').textContent=Math.round(L/1000)+'K';$('#rnv').textContent=n;
+  $('#rR').textContent=R;$('#rP').textContent='−'+fx(pen,2);$('#rT').textContent=fx(T,2);
+  $('#rDot').style.left=pos(T)+'%';$('#rDot').style.background=ok?'var(--slate)':'var(--red)';};
+['rb','rl','rn','rok'].forEach(id=>$('#'+id).addEventListener('input',rRender));rRender();
+
+/* effort chart */
+const ED=[{v:[32.0,40.0,47.0,49.0,50.3],m:'1.5',g:'18.3'},{v:[69.4,74.6,75.0,78.4,80.0],m:'1.9',g:'10.6'},{v:[56.7,59.9,61.5,62.6,64.1],m:'5.7',g:'7.4'}];
+const eRender=i=>{const d=ED[i],lo=Math.floor(Math.min(...d.v)-3),hi=Math.ceil(Math.max(...d.v)+2);
+  $('#eDots').innerHTML=d.v.map((v,j)=>`<div class="dr"><span>${EF[j]}</span><span class="tr"><i style="left:${((v-lo)/(hi-lo)*100).toFixed(1)}%"></i></span><b>${fx(v,1)}</b></div>`).join('');
+  $('#eNote').textContent=`从 low 到 max：分数提高 ${d.g} 分，输出词元约为 ${d.m} 倍。点的位置按 ${lo}–${hi} 分的区间画（报告图 28）。`;};
+$('#eT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;press($('#eT'),b);eRender(+b.dataset.e);});eRender(0);
+
+/* lesson 8: experts */
+const XD=[['编程',9,'#e3120b','修 issue、从零生成仓库、代码迁移、代码质量优化、机器学习、GPU/CUDA 内核优化、算法与系统优化、底层性能工程、智能体行为对齐。'],['终端与智能体',6,'#2e6f8e','复杂 shell 工作流、命令行工具、Linux 运维；企业流程自动化、专业知识交付、深度调研、商业模拟。'],['电脑操作',4,'#5aa7c9','界面元素定位、通用电脑操作、办公软件、创意软件。'],['设计与作品',2,'#e8833a','3D 生成与代码转视频；游戏开发、矢量图、网页开发。'],['科学',2,'#8a6bbf','数学与科学解题；跨学科专业知识。'],['网络安全',1,'#56636b','代码审计、漏洞修复、逆向工程、威胁狩猎、Web3 安全、密码分析。'],['金融',2,'#b89b2e','股票研究、财务建模与估值、并购尽调、会计税务合规、量化与风险建模。'],['其他',2,'#9aa5ab','法律与咨询；电路工程。']];
+let xsel=-1;
+const xRender=()=>{let h='';XD.forEach(([,n,c],i)=>{for(let k=0;k<n;k++)h+=`<i style="background:${c}" class="${xsel>=0&&xsel!==i?'dim':''}"></i>`;});$('#xg').innerHTML=h;
+  $('#xl').innerHTML=XD.map(([t,n,c],i)=>`<button data-i="${i}" aria-pressed="${i===xsel}"><b style="background:${c}"></b>${t} ${n}</button>`).join('');
+  $('#xd').textContent=xsel>=0?`${XD[xsel][0]}（${XD[xsel][1]} 位）：${XD[xsel][3]}`:'编程类最多，共 9 位；加起来正好 28 位。';};
+$('#xl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;xsel=xsel===i?-1:i;xRender();});xRender();
+
+const STK=[['答案',.1],['是',0],['5050',.5],['，',0],['用了',.05],['高斯',.6],['求和',.3],['公式',.2],['，',0],['其实',-.4],['我',-.9],['是',-.3],['猜',-2.6],['的',-1.2]];
+const stRender=()=>{const c=+$('#clip').value;$('#clipv').textContent=fx(c,1);
+  $('#st').innerHTML=STK.map(([w,d])=>{const a=Math.max(-c,Math.min(c,d)),hh=Math.abs(a)/3*100,cl=Math.abs(d)>c;
+    return`<span class="sk${cl?' clip':''}"><span class="up">${a>0?`<i style="height:${hh}%"></i>`:''}</span><span class="w">${esc(w)}</span><span class="dn">${a<0?`<i style="height:${hh}%"></i>`:''}</span><span class="n">${a>0?'+':''}${fx(a,1)}</span></span>`;}).join('');};
+$('#clip').addEventListener('input',stRender);stRender();
+
+/* lesson 9: precision */
+const FM={fp32:[1,8,23,'未用于主干权重','训练时的高精度“母本”权重'],bf16:[1,8,7,'反向传播计算','训练时反向计算用'],fp8:[1,4,3,'注意力投影','注意力投影、共享专家、KV 缓存'],fp4:[1,2,1,'路由专家','路由专家权重、索引分支']};
+const pRender=k=>{const[s,e,m,short]=FM[k];const bits=s+e+m;
+  $('#pBits').innerHTML='<i class="s"></i>'.repeat(s)+'<i class="e"></i>'.repeat(e)+'<i class="m"></i>'.repeat(m);
+  const tb=2.74e12*bits/8/1e12;$('#pSize').textContent=fx(tb,2)+' TB';$('#pUse').textContent=k==='fp32'?'训练母本':short;};
+$('#pT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;press($('#pT'),b);pRender(b.dataset.p);});pRender('fp4');
+const FP4=[0,.5,1,1.5,2,3,4,6];let qSeed=3;
+const qRender=()=>{const r=rng(qSeed*7919);const w=Array.from({length:8},()=>(r()-.5)*0.08);w[Math.floor(r()*8)]*=2.2;
+  const sc=Math.max(...w.map(Math.abs))/6;let err=0;
+  const rows=w.map(v=>{const a=Math.abs(v)/sc;let best=0;FP4.forEach(g=>{if(Math.abs(g-a)<Math.abs(best-a))best=g;});const q=Math.sign(v)*best*sc;err+=Math.abs(q-v)/Math.max(...w.map(Math.abs));return[v,Math.sign(v)*best,q];});
+  $('#qT').innerHTML='<tr><th>原始权重</th><th>÷ 缩放后取整</th><th>还原值</th><th>误差</th></tr>'+rows.map(([v,c,q])=>`<tr><td>${v.toFixed(4)}</td><td>${c>0?'+':''}${c}</td><td>${q.toFixed(4)}</td><td>${(q-v>=0?'+':'')+(q-v).toFixed(4)}</td></tr>`).join('');
+  $('#qErr').textContent=`缩放因子 ${sc.toFixed(5)}，平均误差约为最大值的 ${fx(err/8*100,1)}%`;};
+$('#qNew').addEventListener('click',()=>{qSeed++;qRender();});qRender();
+
+/* speculative decoding */
+const SDR=[{d:['我们','明天','早上','八点','在'],a:5,b:'学校'},{d:['门口','见面','吧','，','别'],a:1,b:'集合'},{d:['，','别','迟到','哦'],a:3,b:'。'}];
+let sdi=0;
+const sdRender=()=>{let h='',tot=0;
+  for(let i=0;i<sdi;i++){const r=SDR[i];r.d.slice(0,r.a).forEach(t=>{h+=`<span class="r${i+1} ok">${esc(t)}</span>`;});h+=`<span class="r${i+1} bonus">${esc(r.b)}</span>`;tot+=r.a+1;}
+  if(sdi<SDR.length){const r=SDR[sdi];h+=r.d.map(t=>`<span>${esc(t)}?</span>`).join('');}
+  $('#sdOut').innerHTML=h;
+  if(sdi===0)$('#sdMsg').textContent='草稿模型先猜了 5 个词，等大模型验收。';
+  else if(sdi<SDR.length){const p=SDR[sdi-1];$('#sdMsg').textContent=`第 ${sdi} 轮：收下 ${p.a} 个猜测，外加大模型送的“${p.b}”。下一轮草稿已就位。`;}
+  else $('#sdMsg').textContent=`完成：大模型只运行了 ${SDR.length} 次，就写出 ${tot} 个词元；逐个生成需要运行 ${tot} 次。粗框是每轮大模型白送的词元。`;
+  $('#sdNext').disabled=sdi>=SDR.length;};
+$('#sdNext').addEventListener('click',()=>{if(sdi<SDR.length)sdi++;sdRender();});
+$('#sdReset').addEventListener('click',()=>{sdi=0;sdRender();});sdRender();
+
+/* lesson 10: benchmarks */
+const MD=['MiniMax-M4','Kimi K3.1 Pro','DeepSeek-V4.1-Flash','GLM-5.3','Claude Fable 5.2','Claude Opus 5.5','GPT-6.2 Sol','Gemini 4 Neon'];
+const N_=null;
+const BC=[
+{c:'代码智能体',d:'在真实代码仓库里修 bug、从零写出整个程序、做网页。Arena 类是真人投票的对战评分。',b:[['FrontierCode-AA 2.0',[33.0,25.5,28.2,21.6,48.8,46.9,44.4,44.4]],['Terminal Bench 4.1',[56.6,68.2,32.3,40.9,61.6,59.1,60.1,65.2]],['SWE-Marathon v1.2',[44.0,39.2,29.2,32.9,73.3,72.5,69.2,58.3]],['SWE-SWEEP',[3.9,2.9,1.6,1.0,12.3,3.6,11.6,12.8]],['Frontier SWE-v2',[38.8,34.4,33.9,30.2,69.9,62.3,N_,62.4]],['ProgramBench',[40.0,31.5,29.1,19.0,63.5,65.0,N_,N_]],['NL2Repo-Pro Bench',[44.3,40.3,37.7,30.6,N_,61.7,N_,N_]],['Vibe Code Bench v1.1.1',[76.4,71.5,74.6,66.3,83.5,78.5,79.5,80.2]],['Code++（内部）',[50.3,46.5,38.3,26.8,N_,86.5,79.8,82.3]],['Code Arena（WebDev）',[1725,1682,1661,1623,1819,1818,1752,1759],1000],['DesignArena（HTML）',[1440,1402,1361,1335,1460,1445,1466,1437],1000]]},
+{c:'研究与系统工程',d:'写高性能 GPU 代码、自动做模型后训练、完成科研类终端任务等。',b:[['PMPP-Hard',[85.5,86.9,85.5,81.1,N_,86.9,N_,85.5]],['Terminal Bench Science',[42.9,38.1,12.9,8.1,74.6,58.7,68.0,70.5]],['FrontierCS 2 (FCI)',[46.6,32.0,26.1,34.0,N_,53.0,52.5,56.3]],['FrontierRSI v1.1',[15.8,13.7,N_,N_,28.1,31.1,19.5,32.5]],['Posttrain Bench v1.2',[38.2,36.5,30.5,34.5,44.6,43.8,N_,40.6]],['RSI-Infra Bench',[22.5,10.0,14.2,13.8,N_,40.0,22.2,43.2]]]},
+{c:'通用智能体',d:'综合知识工作、真人投票的智能体对战，以及在真实桌面上操作电脑（OSWorld）。',b:[['Agent Arena',[1194,1146,1104,1098,1433,1350,1217,1313],1000],['Vals Index v2.2',[61.7,60.9,59.7,58.4,70.1,68.7,65.1,69.2]],['GDPx v1.0',[5.3,6.3,5.4,2.8,16.4,11.9,11.5,10.1]],['OSWorld v2.1',[80.0,79.6,69.3,N_,89.3,81.8,N_,N_]]]},
+{c:'芯片工程',d:'模拟与混合信号电路的设计和推理。',b:[['Analog Design Bench',[88.7,88.0,77.3,32.7,96.0,97.3,100.0,98.7]],['Razavi-Bench',[94.3,84.8,77.3,N_,95.8,97.7,92.7,97.5]]]},
+{c:'金融与商业',d:'金融研究、Excel 建模、投行流程、税务研究，以及经营模拟（YC-Bench 报告的是模拟公司净资产，单位百万美元）。',b:[['Finance Agent v2',[66.7,61.5,62.9,65.0,69.5,67.9,58.9,68.6]],['Vals Finance Index',[63.7,56.0,60.9,61.4,63.6,65.3,56.7,68.3]],['Frontier Finance',[64.1,56.8,57.4,N_,N_,57.2,47.0,66.6]],['Banker Tool Bench',[75.5,74.5,74.8,N_,N_,79.0,73.3,79.0]],['EMB',[72.8,70.0,69.2,69.1,77.4,75.8,74.3,76.5]],['Tax Agent Bench',[44.5,24.9,44.4,43.3,32.1,44.5,24.8,54.9]],['YC-Bench（净资产）',[2.9,2.4,1.7,1.6,3.5,2.9,1.4,3.4],0,'$M']]}
+];
+let bc=0,bi=0;
+const bv=(v,b)=>v==null?'未公布':b[3]==='$M'?'$'+fx(v,1)+'M':b[2]?String(Math.round(v)):fx(v,1);
+const bRender=()=>{const cat=BC[bc],b=cat.b[bi],d=b[1],lo=b[2]||0;
+  $('#bCat').innerHTML=BC.map((c,i)=>`<button class="btn" data-c="${i}" aria-pressed="${i===bc}">${c.c}</button>`).join('');
+  $('#bList').innerHTML=cat.b.map((x,i)=>`<button class="btn" data-b="${i}" aria-pressed="${i===bi}">${x[0]}</button>`).join('');
+  $('#bT').textContent=b[0];$('#bD').textContent=cat.d+(lo?` 坐标轴从 ${lo} 起。`:'');
+  const vals=d.filter(v=>v!=null),hi=Math.max(...vals);
+  $('#bRows').innerHTML=d.map((v,i)=>`<div class="br${i===0?' m4':i<4?' op':''}${v==null?' na':''}"><span>${MD[i]}</span><span class="tr"><i style="width:${v==null?0:Math.max(1,(v-lo)/(hi-lo)*100).toFixed(1)}%"></i></span><b>${bv(v,b)}</b></div>`).join('');
+  const others=d.slice(1,4).filter(v=>v!=null),ob=Math.max(...others),m=d[0];
+  $('#bS1').textContent=m>=ob?'第 1':'落后 '+bv(ob-m,b);
+  $('#bS2').textContent=m>=hi?'就是它':'−'+bv(hi-m,b);
+  $('#bS3').textContent=MD[d.indexOf(hi)].replace('Claude ','');};
+$('#bCat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bc=+b.dataset.c;bi=0;bRender();});
+$('#bList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bi=+b.dataset.b;bRender();});
+bRender();
+
+/* quiz */
+const QZ=[
+['M4 总共 2.74 万亿参数，每个词元实际激活多少？',['约 660 亿','全部 2.74 万亿','约 3,840 亿','约 40 亿'],0,'每层 384 位专家只挑 4 位，加上共享专家和注意力等部分，每个词元激活约 660 亿参数，约占 2.4%。'],
+['MSA2 的主分支，每个词元精读多少个历史词元？',['全部前文','2,048 个','128 个','16 个'],1,'挑 128 块、每块 16 个词元，共 2,048 个，不论上下文是 8K 还是 100 万。'],
+['KV 缓存的块为什么定成 16 个词元？',['16 是幸运数字','选得更细，而且一块正好是一个 4 KiB 的 SSD 页','为了让模型更大','因为只有 16 个注意力头'],1,'16 × 256 维 × 1 字节 = 4,096 字节，从 SSD 读取时没有浪费；同时选择粒度比上一代细 8 倍。'],
+['M4 预训练时的上下文长度是多少？',['24K','192K','100 万','2,048'],0,'预训练是 24K，中训练两步把它扩到 192K 和 100 万。'],
+['验证器把“删掉测试目录”的方案判为通过，这属于？',['误杀','判得对','误放（奖励作弊）','推测解码'],2,'方案没完成任务却拿了分，是误放，也就是奖励作弊。'],
+['“先放大、再收拢”说的是什么？',['先加大模型参数再剪枝','先并行训练 28 个领域专家，再用多老师在线蒸馏合成一个模型','先放大图片再压缩','先加长上下文再缩短'],1,'先分科集训，再让学生自己做题、由对应老师逐词元打分，合成一个全科模型。'],
+['推测解码里，草稿模型的作用是？',['替代大模型回答','先连猜几个词元，让大模型一次性验收','压缩 KV 缓存','给强化学习打分'],1,'大模型一次检查多个猜测，猜对的直接收下，于是每次运行能产出多个词元。']
+];
+let qzS=0;
+$('#qz').innerHTML=QZ.map(([q,o],i)=>`<div class="q" data-i="${i}"><p class="qq">${i+1}. ${esc(q)}</p><div class="qo">${o.map((t,j)=>`<button data-j="${j}">${esc(t)}</button>`).join('')}</div><p class="qe" hidden></p></div>`).join('');
+$('#qz').addEventListener('click',e=>{const b=e.target.closest('.qo button');if(!b||b.disabled)return;const box=b.closest('.q'),i=+box.dataset.i,ans=QZ[i][2],j=+b.dataset.j;
+  $$('button',box).forEach(x=>{x.disabled=true;if(+x.dataset.j===ans)x.classList.add('right');});
+  if(j!==ans)b.classList.add('wrong');else{qzS++;$('#qzS').textContent=qzS;}
+  const ex=$('.qe',box);ex.hidden=false;ex.textContent=(j===ans?'答对了。':'再想想：')+QZ[i][3];});
+}
+</script>
+</body>
+</html>
