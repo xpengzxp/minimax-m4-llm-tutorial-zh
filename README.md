@@ -57,16 +57,6 @@
 - 标注“示意”或“示例”的数值（接龙概率、注意力权重、专家负载模拟、奖励计算器参数、老师打分等）是为了演示原理而编写的，不是 M4 的真实输出。
 - 报告中各模型的评测来源和框架不完全一致，细节见报告附录 B。
 
-## 目录结构
-
-```
-minimax-m4-llm-tutorial-zh/
-├── index.html   整个教程（样式、脚本、数据都在这一个文件里）
-├── README.md    本文件
-├── LICENSE      MIT 许可证
-└── .nojekyll    让 GitHub Pages 直接按静态文件发布
-```
-
 ## 许可证
 
 教程页面的代码与文字以 [MIT 许可证](LICENSE) 发布。报告中的事实与数据归原作者所有，引用时请注明出处：MiniMax,《MiniMax-M4: Scaling Model Intelligence Under Compute Constraints》, 2026，<https://github.com/MiniMax-AI/MiniMax-M4>。
